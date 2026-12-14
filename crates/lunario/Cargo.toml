@@ -15,13 +15,25 @@ include = ["/src/", "/data/", "/LICENSE"]
 [features]
 default = ["cli"]
 # The `lunario` command.
-cli = ["dep:clap", "dep:serde", "dep:serde_json"]
+cli = [
+    "dep:clap",
+    "dep:serde",
+    "dep:serde_json",
+    "dep:typst",
+    "dep:typst-assets",
+    "dep:typst-layout",
+    "dep:typst-pdf",
+]
 
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"], optional = true }
 serde = { version = "1.0.230", features = ["derive"], optional = true }
 serde_json = { version = "1.0.157", features = ["preserve_order"], optional = true }
 sofars = "0.6.3"
+typst = { version = "0.15.1", optional = true }
+typst-assets = { version = "0.15.1", features = ["fonts"], optional = true }
+typst-layout = { version = "0.15.1", optional = true }
+typst-pdf = { version = "0.15.1", optional = true }
 
 [[bin]]
 name = "lunario"

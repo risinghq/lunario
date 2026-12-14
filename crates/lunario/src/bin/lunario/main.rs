@@ -3,6 +3,7 @@
 mod csv;
 mod ics;
 mod json;
+mod pdf;
 mod when;
 
 use std::error::Error;
@@ -19,21 +20,25 @@ use lunario::{Clock, Year};
 struct Cli {
     /// A year from 2000 to 2060.
     year: i32,
-    /// A file to write. Its extension picks JSON, CSV or ICS. Repeat the option
-    /// to write more than one.
-    #[arg(short, long, required = true)]
+    /// A file to write. Its extension picks PDF, JSON, CSV or ICS. Repeat the
+    /// option to write more than one. [default: lunario-YEAR.pdf]
+    #[arg(short, long)]
     output: Vec<PathBuf>,
 }
 
 #[derive(Clone, Copy)]
 enum Format {
+    Pdf,
     Json,
     Csv,
     Ics,
 }
 
 fn main() -> ExitCode {
-    let Cli { year, output } = Cli::parse();
+    let Cli { year, mut output } = Cli::parse();
+    if output.is_empty() {
+        output.push(format!("lunario-{year}.pdf").into());
+    }
     match write(year, &output) {
         Ok(()) => ExitCode::SUCCESS,
         Err(why) => {
@@ -67,11 +72,12 @@ impl Format {
             .map(str::to_ascii_lowercase);
 
         match extension.as_deref() {
+            Some("pdf") => Ok(Format::Pdf),
             Some("json") => Ok(Format::Json),
             Some("csv") => Ok(Format::Csv),
             Some("ics") => Ok(Format::Ics),
             _ => Err(format!(
-                "{}: the output must end in .json, .csv or .ics",
+                "{}: the output must end in .pdf, .json, .csv or .ics",
                 path.display()
             )),
         }
@@ -79,6 +85,7 @@ impl Format {
 
     fn render(self, year: &Year, events: &[Event]) -> Result<Vec<u8>, Box<dyn Error>> {
         Ok(match self {
+            Format::Pdf => pdf::render(year, events)?,
             Format::Json => json::render(year, events)?.into_bytes(),
             Format::Csv => csv::render(year, events).into_bytes(),
             Format::Ics => ics::render(year, events).into_bytes(),
