@@ -2,6 +2,8 @@
 
 use std::f64::consts::PI;
 
+use lunario::Place;
+
 /// An angle cut into a whole part, sixtieths, and sixtieths of those.
 pub struct Sexagesimal {
     negative: bool,
@@ -73,6 +75,26 @@ impl Sexagesimal {
     fn sign(&self) -> char {
         if self.negative { '−' } else { '+' }
     }
+}
+
+/// A place on the Earth, such as `12° 02.0′ S, 77° 01.0′ O`.
+pub fn place(place: Place) -> String {
+    let part = |radians: f64, positive: char, negative: char| {
+        let tenths = (radians.to_degrees().abs() * 600.0).round() as u32;
+        let side = if radians < 0.0 { negative } else { positive };
+        format!(
+            "{}° {:02}.{}′ {side}",
+            tenths / 600,
+            tenths / 10 % 60,
+            tenths % 10
+        )
+    };
+
+    format!(
+        "{}, {}",
+        part(place.latitude, 'N', 'S'),
+        part(place.longitude, 'E', 'O')
+    )
 }
 
 /// How far north or south, such as `0.97 N`.

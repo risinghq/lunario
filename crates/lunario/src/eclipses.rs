@@ -2,12 +2,12 @@
 //! the shadow, and whether a place sees them.
 
 mod ground;
+mod view;
 
 pub use ground::{Central, Greatest};
+pub use view::View;
 
-use ground::Discs;
-
-use crate::observer::{EARTH_FLATTENING, EARTH_RADIUS_KM, Observer, Place};
+use crate::observer::{EARTH_FLATTENING, EARTH_RADIUS_KM, Place};
 use crate::position::{Body, apparent_vector, position};
 use crate::search::{angle_zeros, crossing, minima};
 use crate::time::{Clock, DAY, HOUR, Instant, Span, Year};
@@ -24,7 +24,6 @@ const MOON_UMBRAL_RADIUS: f64 = 0.272_281;
 const DARK_AIR_KM: f64 = 87.0;
 /// No shadow touches its target this long before or after the maximum.
 const HALF_WINDOW: f64 = 4.0 * HOUR;
-const VISIBILITY_STEP: f64 = 120.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SolarKind {
@@ -105,29 +104,7 @@ pub fn lunar(year: &Year) -> Vec<LunarEclipse> {
     .collect()
 }
 
-impl SolarEclipse {
-    /// Whether any part of it is seen from a place with the Sun up.
-    pub fn visible_from(&self, place: Place, clock: Clock) -> bool {
-        self.penumbra.touching.samples().any(|t| {
-            let observer = Observer::new(place, clock, t);
-
-            observer.sees(observer.sight(Body::Sun)) && Discs::seen_by(&observer).covered() > 0.0
-        })
-    }
-}
-
 impl LunarEclipse {
-    /// Whether the Moon is up at a place while it is in the umbra, or in the
-    /// penumbra when the eclipse is only penumbral.
-    pub fn visible_from(&self, place: Place, clock: Clock) -> bool {
-        let shadow = self.umbra.unwrap_or(self.penumbra);
-
-        shadow.touching.samples().any(|t| {
-            let observer = Observer::new(place, clock, t);
-            observer.sees(observer.sight(Body::Moon))
-        })
-    }
-
     /// The place with the Moon overhead at the maximum.
     pub fn zenith(&self, clock: Clock) -> Place {
         Place::under(
@@ -159,15 +136,6 @@ impl Span {
         Some(Self {
             start: crossing(&gap, maximum.plus(-HALF_WINDOW), maximum),
             end: crossing(&gap, maximum, maximum.plus(HALF_WINDOW)),
-        })
-    }
-
-    fn samples(self) -> impl Iterator<Item = Instant> {
-        let count = (self.seconds() / VISIBILITY_STEP).ceil() as u32;
-
-        (0..=count).map(move |i| {
-            self.start
-                .plus(self.seconds() * f64::from(i) / f64::from(count.max(1)))
         })
     }
 }

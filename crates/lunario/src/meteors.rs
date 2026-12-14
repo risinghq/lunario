@@ -1,15 +1,12 @@
 //! The strongest meteor showers: when each one peaks, and the night to watch it
 //! from a place.
 
-use crate::observer::{Observer, Place, direction};
+use crate::observer::{Observer, Place, RISE_ALTITUDE, direction};
 use crate::position::{Body, j2000_longitude};
 use crate::search::angle_zeros;
 use crate::time::{Clock, DAY, Instant, Span, Year};
 use crate::vector::Vector;
 
-/// Altitude of the Sun's centre at sunrise and sunset, in degrees. Refraction
-/// and the Sun's radius lower it.
-const SUNRISE_ALTITUDE: f64 = -0.833;
 /// Shorter than any night a radiant is up.
 const NIGHT_STEP: f64 = 600.0;
 
@@ -158,5 +155,5 @@ fn height_in_the_dark(radiant: Vector, place: Place, clock: Clock, t: Instant) -
 
     observer
         .altitude(radiant)
-        .min(SUNRISE_ALTITUDE.to_radians() - sun)
+        .min(RISE_ALTITUDE.to_radians() - sun)
 }

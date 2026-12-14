@@ -220,6 +220,8 @@ En un eclipse de Sol la Luna pasa entre la Tierra y el Sol. Es total donde la Lu
   )
   [
     La columna de visibilidad considera Iquitos, Trujillo, Lima, Cusco y Tacna. En los cuadros siguientes, P1 y P4 son el primer y el último contacto de la penumbra con la Tierra, si el eclipse es de Sol, o con la Luna, si es de Luna. U1 y U4 son los de la umbra. Entre los contactos 2 y 3 la sombra cabe entera en la Tierra, o la Luna cabe entera en la sombra. "No aplicable" indica que ese contacto no ocurre.
+
+    Si el eclipse se ve en el Perú, otro cuadro da las horas en que se ve desde cada ciudad. En un eclipse de Luna son las horas en que la Luna está en la umbra, o en la penumbra si no llega a la umbra. Un asterisco (\*) indica que a esa hora el Sol o la Luna sale o se pone con el eclipse en curso. La magnitud dice qué parte del diámetro del Sol cubre la Luna, o qué parte del diámetro de la Luna está en la sombra. La magnitud y la altura sobre el horizonte son las del máximo que se ve desde la ciudad.
   ]
 }
 
@@ -234,6 +236,15 @@ En un eclipse de Sol la Luna pasa entre la Tierra y el Sol. Es total donde la Lu
     eclipse.rows + eclipse.durations.map(((contacts, length)) => ("Duración " + contacts, length)),
     "ll",
   )
+
+  #if eclipse.cities != none {
+    short-table(
+      [El eclipse en ciudades del Perú, el #eclipse.cities.day en hora del Perú.],
+      ([Ciudad], [Comienza], [Máximo], [Termina], [Magnitud], [Altura]),
+      eclipse.cities.rows,
+      "lrrrrr",
+    )
+  }
 ] }
 
 = Configuraciones planetarias

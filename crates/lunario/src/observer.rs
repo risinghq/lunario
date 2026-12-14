@@ -10,6 +10,10 @@ use crate::vector::{Vector, cross, dot, subtract, unit};
 pub const EARTH_RADIUS_KM: f64 = 6_378.137;
 pub const EARTH_FLATTENING: f64 = 1.0 / 298.257_223_563;
 
+/// Altitude of the centre of the Sun or the Moon as it rises and sets, in
+/// degrees. Refraction and the radius of the disc lower it.
+pub const RISE_ALTITUDE: f64 = -0.833;
+
 /// A place on the Earth, in radians. North and east are positive.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Place {
@@ -58,12 +62,6 @@ impl Observer {
     /// Vector from this observer to a body, in km.
     pub fn sight(&self, body: Body) -> Vector {
         subtract(apparent_vector(body, self.instant), self.position_km)
-    }
-
-    /// Whether the centre of what is seen along `sight` is above the horizon,
-    /// without refraction.
-    pub fn sees(&self, sight: Vector) -> bool {
-        self.altitude(sight) > 0.0
     }
 
     /// Angle above the horizon of what is seen along `sight`, without refraction.

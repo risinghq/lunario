@@ -1,8 +1,8 @@
 //! The whole calendar as data. Angles are in degrees, hours in UTC.
 
 use lunario::calendar::{Event, Phenomenon};
-use lunario::eclipses::Contacts;
-use lunario::{AU_KM, Instant, Object, Span, Year, peru, spanish, sun};
+use lunario::eclipses::{Contacts, Greatest, View};
+use lunario::{AU_KM, Instant, Object, Place, Span, Year, peru, spanish, sun};
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 
@@ -124,6 +124,8 @@ fn details(year: &Year, phenomenon: &Phenomenon) -> (&'static str, Value) {
                 "gamma": rounded(eclipse.gamma, 4),
                 "penumbra": contacts(year, &eclipse.penumbra),
                 "umbra": eclipse.umbra.map(|umbra| contacts(year, &umbra)),
+                "greatest": greatest(year, &eclipse.greatest(year.clock())),
+                "cities": views(year, |place| eclipse.seen_from(place, year.clock())),
             }),
         ),
         Phenomenon::LunarEclipse(eclipse) => (
@@ -137,6 +139,8 @@ fn details(year: &Year, phenomenon: &Phenomenon) -> (&'static str, Value) {
                 "umbra_radius": degrees(eclipse.umbra_radius),
                 "penumbra": contacts(year, &eclipse.penumbra),
                 "umbra": eclipse.umbra.map(|umbra| contacts(year, &umbra)),
+                "zenith": coordinates(eclipse.zenith(year.clock())),
+                "cities": views(year, |place| eclipse.seen_from(place, year.clock())),
             }),
         ),
         Phenomenon::Conjunction {
@@ -211,6 +215,47 @@ fn contacts(year: &Year, contacts: &Contacts) -> Value {
     json!({
         "touching": span(year, contacts.touching),
         "inside": contacts.inside.map(|inside| span(year, inside)),
+    })
+}
+
+fn greatest(year: &Year, greatest: &Greatest) -> Value {
+    let central = greatest.central;
+
+    json!({
+        "place": coordinates(greatest.place),
+        "magnitude": rounded(greatest.magnitude, 4),
+        "sun_altitude": degrees(greatest.sun_altitude),
+        "sun_azimuth": degrees(greatest.sun_azimuth),
+        "path_width_km": central
+            .and_then(|central| central.path_width_km)
+            .map(|km| rounded(km, 1)),
+        "inside": central.map(|central| span(year, central.inside)),
+    })
+}
+
+/// The cities that see an eclipse, and what each one sees.
+fn views(year: &Year, seen_from: impl Fn(Place) -> Option<View>) -> Vec<Value> {
+    peru::CITIES
+        .iter()
+        .filter_map(|city| {
+            let view = seen_from(city.place)?;
+            Some(json!({
+                "city": city.name,
+                "eclipse": span(year, view.eclipse),
+                "seen": span(year, view.seen),
+                "best": iso(year, view.best),
+                "magnitude": rounded(view.magnitude, 4),
+                "altitude": degrees(view.altitude),
+                "inside": view.inside.map(|inside| span(year, inside)),
+            }))
+        })
+        .collect()
+}
+
+fn coordinates(place: Place) -> Value {
+    json!({
+        "latitude": degrees(place.latitude),
+        "longitude": degrees(place.longitude),
     })
 }
 

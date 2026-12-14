@@ -46,7 +46,7 @@ impl SolarEclipse {
         Greatest {
             place,
             magnitude: if ground.on_axis {
-                discs.moon_valleys / discs.sun
+                discs.ratio()
             } else {
                 discs.covered()
             },
@@ -98,8 +98,21 @@ impl Discs {
         (self.sun + self.moon - self.apart) / (2.0 * self.sun)
     }
 
+    /// The Moon's diameter over the Sun's.
+    fn ratio(&self) -> f64 {
+        self.moon_valleys / self.sun
+    }
+
+    pub(super) fn magnitude(&self) -> f64 {
+        if self.past_inner_contact() < 0.0 {
+            self.ratio()
+        } else {
+            self.covered()
+        }
+    }
+
     /// Negative while one disc lies wholly in the other.
-    fn past_inner_contact(&self) -> f64 {
+    pub(super) fn past_inner_contact(&self) -> f64 {
         self.apart - (self.moon_valleys - self.sun).abs()
     }
 }

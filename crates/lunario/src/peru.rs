@@ -28,14 +28,14 @@ pub const CITIES: [City; 5] = [
 pub fn sees_solar(eclipse: &SolarEclipse, clock: Clock) -> bool {
     CITIES
         .iter()
-        .any(|city| eclipse.visible_from(city.place, clock))
+        .any(|city| eclipse.seen_from(city.place, clock).is_some())
 }
 
 /// Whether the eclipse is seen from one of the cities.
 pub fn sees_lunar(eclipse: &LunarEclipse, clock: Clock) -> bool {
     CITIES
         .iter()
-        .any(|city| eclipse.visible_from(city.place, clock))
+        .any(|city| eclipse.seen_from(city.place, clock).is_some())
 }
 
 /// `south` and `west` are degrees and minutes.

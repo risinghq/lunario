@@ -1,12 +1,13 @@
 //! The eclipse chapter: a summary table, then the circumstances of each one.
 
-use lunario::eclipses::{Contacts, LunarEclipse, SolarEclipse};
-use lunario::{Body, Instant, Span, Year, peru, position, spanish};
+use lunario::calendar::{Event, Phenomenon};
+use lunario::eclipses::{Contacts, Greatest, LunarEclipse, SolarEclipse, View};
+use lunario::{Body, Instant, Place, Span, Year, peru, position, spanish};
 use serde_json::{Value, json};
 
 use super::angle;
 use super::data::{day, day_in_words, minute, second};
-use lunario::calendar::{Event, Phenomenon};
+use crate::when::in_peru;
 
 pub fn chapter(year: &Year, events: &[Event]) -> Value {
     let eclipses: Vec<Value> = events
@@ -36,6 +37,7 @@ fn solar(year: &Year, eclipse: &SolarEclipse) -> Value {
         contacts(year, "P", Some(&eclipse.penumbra)),
     ]);
     rows.push(["Contactos de la umbra".into(), contacts(year, "U", umbra)]);
+    rows.extend(greatest(&eclipse.greatest(year.clock())));
 
     json!({
         "body": "Sol",
@@ -46,6 +48,7 @@ fn solar(year: &Year, eclipse: &SolarEclipse) -> Value {
         "visibility": spanish::visibility(peru::sees_solar(eclipse, year.clock())),
         "rows": rows,
         "durations": durations(&eclipse.penumbra, umbra),
+        "cities": cities(year, |place| eclipse.seen_from(place, year.clock())),
     })
 }
 
@@ -84,7 +87,86 @@ fn lunar(year: &Year, eclipse: &LunarEclipse) -> Value {
         "visibility": spanish::visibility(peru::sees_lunar(eclipse, year.clock())),
         "rows": rows,
         "durations": durations(&eclipse.penumbra, umbra),
+        "cities": cities(year, |place| eclipse.seen_from(place, year.clock())),
     })
+}
+
+/// What each city that sees the eclipse sees of it, in Peru time.
+fn cities(year: &Year, seen_from: impl Fn(Place) -> Option<View>) -> Value {
+    let views: Vec<_> = peru::CITIES
+        .iter()
+        .filter_map(|city| Some((city.name, seen_from(city.place)?)))
+        .collect();
+    let Some((_, first)) = views.first() else {
+        return Value::Null;
+    };
+    let first_day = day(year, in_peru(first.seen.start));
+    // An eclipse that crosses midnight names the day where it changes.
+    let hour = |instant: Instant| {
+        let local = in_peru(instant);
+        let today = day(year, local);
+        if today == first_day {
+            minute(year, local)
+        } else {
+            format!("{today}, {}", minute(year, local))
+        }
+    };
+    let rows: Vec<_> = views
+        .iter()
+        .map(|(name, view)| {
+            let rises = view.seen.start > view.eclipse.start;
+            let sets = view.seen.end < view.eclipse.end;
+            [
+                (*name).to_owned(),
+                format!("{}{}", hour(view.seen.start), mark(rises)),
+                hour(view.best),
+                format!("{}{}", hour(view.seen.end), mark(sets)),
+                format!("{:.2}", view.magnitude),
+                format!("{:.0}°", view.altitude.to_degrees().max(0.0)),
+            ]
+        })
+        .collect();
+
+    json!({
+        "day": day_in_words(year, in_peru(first.seen.start)),
+        "rows": rows,
+    })
+}
+
+/// Marks an hour when the body rises or sets with the eclipse under way.
+fn mark(cut: bool) -> &'static str {
+    if cut { "*" } else { "" }
+}
+
+/// What is seen from the place closest to the axis of the Moon's shadow.
+fn greatest(greatest: &Greatest) -> Vec<[String; 2]> {
+    let mut rows = vec![
+        ["Lugar del máximo".into(), angle::place(greatest.place)],
+        [
+            "El Sol en ese lugar".into(),
+            format!(
+                "Altura: {:.1}°, acimut: {:.1}°",
+                greatest.sun_altitude.to_degrees().max(0.0),
+                greatest.sun_azimuth.to_degrees()
+            ),
+        ],
+        [
+            "Magnitud en ese lugar".into(),
+            format!("{:.3}", greatest.magnitude),
+        ],
+    ];
+    if let Some(central) = greatest.central {
+        rows.extend(
+            central
+                .path_width_km
+                .map(|km| ["Ancho de la franja central".into(), format!("{km:.0} km")]),
+        );
+        rows.push([
+            "Duración en ese lugar".into(),
+            minutes_and_seconds(&central.inside),
+        ]);
+    }
+    rows
 }
 
 fn coordinates(maximum: Instant) -> [[String; 2]; 2] {
@@ -138,6 +220,11 @@ fn durations(penumbra: &Contacts, umbra: Option<&Contacts>) -> Vec<[String; 2]> 
         .flatten()
         .map(|(contacts, span)| [contacts.to_owned(), length(&span)])
         .collect()
+}
+
+fn minutes_and_seconds(span: &Span) -> String {
+    let seconds = span.seconds().round() as u32;
+    format!("{} min {:02} s", seconds / 60, seconds % 60)
 }
 
 fn length(span: &Span) -> String {
