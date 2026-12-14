@@ -50,6 +50,27 @@ Every event has `utc`, `kind` and `description`. Its kind adds the rest:
 }
 ```
 
+An eclipse lists under `cities` the five cities that see it, each with its own
+hours:
+
+```json
+{
+  "city": "Lima",
+  "eclipse": ["2027-02-06T14:32:36Z", "2027-02-06T16:04:29Z"],
+  "seen": ["2027-02-06T14:32:36Z", "2027-02-06T16:04:29Z"],
+  "best": "2027-02-06T15:17:26Z",
+  "magnitude": 0.0661,
+  "altitude": 59.556373,
+  "inside": null
+}
+```
+
+`seen` is shorter than `eclipse` when the Sun or the Moon rises or sets
+meanwhile. `magnitude` and `altitude` are those at `best`, the deepest moment
+that the city sees. `inside` holds the hours of the total or annular stage. A
+solar eclipse also has `greatest`, the place that sees the most of it. A lunar
+eclipse has `zenith`, the place with the Moon overhead at the maximum.
+
 Angles are in degrees, right ascension included. The `offset` of a conjunction
 is positive when the second object is north of the first. With the Sun, it is
 positive when the planet is north. [method.md](method.md) defines the events.

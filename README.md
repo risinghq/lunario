@@ -49,7 +49,7 @@ for event in calendar::events(&year) {
   diameter.
 - Supermoons and micromoons.
 - Solar and lunar eclipses: their kind, their maximum, the contacts of the
-  shadow, and whether a place sees them.
+  shadow, and the hours a place sees them.
 - Conjunctions and closest approaches between the Moon, the planets from Mercury
   to Saturn, and Aldebaran, Pollux, Regulus, Spica and Antares.
 - Conjunctions with the Sun, oppositions, and the greatest elongations of

@@ -64,7 +64,13 @@ The Moon's apparent diameter uses a radius of 1737.4 km.
 | Gamma | The distance from the axis to the Earth's centre at a solar maximum, in equatorial radii of the Earth. North is positive. |
 | Contacts | The penumbra or the umbra first and last touches its target, and first and last lies inside it. |
 | Hybrid | The umbra reaches the ground at the maximum, but not at an end of its path. |
-| Visible from a place | The eclipsed body is above the horizon at some moment of the eclipse. For the Sun, the Moon must also cover part of it there. For the Moon, the umbra counts, or the penumbra when the Moon misses the umbra. |
+| Greatest eclipse | The place on the ground closest to the axis of the Moon's shadow, at the solar maximum. |
+| Magnitude, solar | The part of the Sun's diameter that the Moon covers. In the total or annular stage, the Moon's apparent diameter over the Sun's. |
+| Magnitude, lunar | The part of the Moon's diameter in the umbra, or in the penumbra. |
+| Width of the path | The width of the umbra's path on the ground at the greatest eclipse, across the way the shadow moves. |
+| Seen from a place | The part of the eclipse with the centre of the Sun or the Moon higher than 0.833° below the horizon, as at sunrise and moonrise. For the Moon, the umbra counts, or the penumbra when the Moon misses the umbra. |
+
+Places are at sea level.
 
 | Radius | Value |
 | --- | --- |
@@ -84,6 +90,15 @@ all 270 eclipses from 2001 to 2060 with NASA's Five Millennium Catalogs. Every
 kind matches, and every maximum is within 5 seconds. Gamma is within 0.0005. The
 catalogue takes a round Earth and a lower layer of air, which changes the lunar
 magnitudes by a known amount. After that correction they are within 0.002.
+
+The greatest eclipse of each solar eclipse is compared too. Its magnitude is
+within 0.0006, the width of its path within 3 km and its duration within 0.7 s.
+Its place and the Sun's altitude agree with the whole degrees of the catalogue.
+
+[eclipse_from_cities.rs](../crates/lunario/tests/eclipse_from_cities.rs)
+compares the total eclipse of 29 March 2006 with NASA's tables for seven cities.
+The contacts and the maximum are within 1.5 s, and the magnitudes within 0.001.
+NASA's sunrise is about two minutes later than the crate's.
 
 ## Meteor showers
 
@@ -120,6 +135,9 @@ the printed *Calendario Astronómico 2026*, which uses `Clock::DeltaT(73.8)`.
 | Eclipse maxima | 3 s |
 | Eclipse contacts | 4 s |
 | Radii of the Earth's shadow | 0.0005° |
+| Place of the greatest eclipse | 0.005° of latitude, 0.015° of longitude |
+| Sun's altitude and azimuth there | 0.1° |
+| Width of the path and duration there | 3.5 km, 0.2 s |
 | Start of a meteor shower's night in Lima | 18 minutes |
 
 The printed calendar has wrong or missing rows among its conjunctions and
