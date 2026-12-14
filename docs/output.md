@@ -1,0 +1,55 @@
+# Output files
+
+```bash
+lunario 2027
+lunario 2027 -o calendar.ics -o events.csv
+```
+
+Without `-o`, `lunario` writes `lunario-2027.pdf` to the current folder. With
+it, the name's extension picks the format. Repeat `-o` to write several files in
+one run. An existing file is replaced.
+
+| Extension | Holds | Hours |
+| --- | --- | --- |
+| `.pdf` | The whole calendar in Spanish: tables by subject, then every day of the year | UTC and Peru time |
+| `.json` | The whole calendar as data | UTC |
+| `.csv` | The list of events, described in Spanish | UTC and Peru time |
+| `.ics` | The same list, for a phone or a calendar app | UTC, which the app shows in its own time zone |
+
+Peru time is UTC−5 all year.
+
+## CSV
+
+```csv
+fecha_ut,hora_ut,fecha_peru,hora_peru,fenomeno
+2027-01-01,01:13,2026-12-31,20:13,Conjunción de la Luna con Spica
+```
+
+The file starts with a UTF-8 byte order mark, so Excel reads the accents.
+
+## JSON
+
+| Key | Holds |
+| --- | --- |
+| `year` | The year |
+| `sun` | The Sun at 00:00 UTC of each day |
+| `overhead` | For Iquitos, Trujillo, Lima, Cusco and Tacna, when the Sun passes closest to the zenith and the nadir |
+| `events` | Every event of the year, in order |
+
+Every event has `utc`, `kind` and `description`. Its kind adds the rest:
+
+```json
+{
+  "utc": "2027-01-01T01:12:40Z",
+  "kind": "conjunction",
+  "description": "Conjunción de la Luna con Spica",
+  "first": "moon",
+  "second": "spica",
+  "right_ascension": 201.65598,
+  "offset": 2.782561
+}
+```
+
+Angles are in degrees, right ascension included. The `offset` of a conjunction
+is positive when the second object is north of the first. With the Sun, it is
+positive when the planet is north. [method.md](method.md) defines the events.

@@ -1,30 +1,44 @@
 # lunario
 
-`lunario` computes a yearly astronomical calendar in Rust, for any year from
-2000 to 2060. It finds the seasons, the Moon's phases, perigees and apogees,
-supermoons, eclipses, the days the Sun passes overhead at a place, and when the
-Moon, the planets and the bright stars meet in the sky. Positions come from
-JPL's DE440 ephemeris, which is built into the crate, so it needs no download
-and no network.
+`lunario` writes the astronomical calendar of any year from 2000 to 2060: the
+seasons, the Moon's phases, eclipses, meteor showers, and when the Moon, the
+planets and the bright stars meet in the sky. It makes a PDF in Spanish for
+readers in Peru, and JSON, CSV and iCalendar files. It is a command and a Rust
+library. JPL's DE440 ephemeris and the fonts are built in, so it needs no
+download and no network.
+
+## Install
+
+```bash
+cargo install --git https://github.com/risinghq/lunario lunario
+```
 
 ## Use
 
-Print the seasons and the notable full moons of a year:
-
-```console
-$ cargo run --example year 2027
-2027-03-20 20:25 UTC  March equinox
-2027-06-21 14:11 UTC  June solstice
-2027-09-23 06:02 UTC  September equinox
-2027-12-22 02:42 UTC  December solstice
-2027-01-22 12:17 UTC  Supermoon
-2027-02-20 23:24 UTC  Supermoon
-2027-06-19 00:44 UTC  Micromoon
-2027-07-18 15:45 UTC  Micromoon
-2027-08-17 07:29 UTC  Micromoon
+```bash
+lunario 2027
+lunario 2027 -o calendar.ics -o events.csv -o calendar.json
 ```
 
-[examples/year.rs](crates/lunario/examples/year.rs) is the whole program.
+The first command writes `lunario-2027.pdf`. The second picks each format from
+the file's extension. [docs/output.md](docs/output.md) describes the files.
+
+As a library, without the command's dependencies:
+
+```toml
+[dependencies]
+lunario = { git = "https://github.com/risinghq/lunario", default-features = false }
+```
+
+```rust
+use lunario::{Clock, Year, calendar, spanish};
+
+let year = Year::new(2027, Clock::Utc)?;
+for event in calendar::events(&year) {
+    let at = year.clock().date_time(event.instant);
+    println!("{}/{} {}", at.day, at.month, spanish::describe(&event, &year));
+}
+```
 
 ## What it computes
 
@@ -45,9 +59,12 @@ $ cargo run --example year 2027
 - The apparent position of the Sun, the Moon, the planets and those stars at
   any instant, and the angle between any two of them.
 
-[docs/method.md](docs/method.md) defines each event.
-[docs/development.md](docs/development.md) covers the checks and the ephemeris
-file.
+## More
+
+- [docs/output.md](docs/output.md): the files the command writes.
+- [docs/method.md](docs/method.md): how each event is defined, and how the
+  results were checked.
+- [docs/development.md](docs/development.md): the checks and the ephemeris file.
 
 The method follows Vera Cervantes, Fabián Vásquez and Gonzales Quevedo,
 *Revista de Investigación de Física* 29(1), 2026,

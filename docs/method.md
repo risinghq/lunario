@@ -17,8 +17,10 @@ and parallax.
 
 Distances join the two centres at one instant, without light time.
 
-The ephemeris is JPL DE440. The Earth follows from the Earth-Moon barycentre
-and the Moon.
+The ephemeris file is an extract that this project made from JPL's DE440. It
+keeps JPL's coefficients for the bodies and years the calendar needs, in a format
+of its own. [development.md](development.md) tells how to rebuild it. The Earth
+follows from the Earth-Moon barycentre and the Moon.
 
 ## Time
 
@@ -31,6 +33,9 @@ hours:
 | `Clock::DeltaT(s)` | Universal Time, `s` seconds behind Terrestrial Time. |
 
 ## Events
+
+[calendar.rs](../crates/lunario/src/calendar.rs) lists a year's events in order,
+and every output file reads that list.
 
 | Event | Definition |
 | --- | --- |
