@@ -20,7 +20,7 @@
   }
 
   function choose(place: Place, input?: HTMLElement) {
-    calendar.goTo(place);
+    calendar.choose(place);
     isOpen = false;
     input?.blur();
   }

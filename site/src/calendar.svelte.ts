@@ -109,6 +109,11 @@ class Calendar {
     return dates.status;
   }
 
+  /** The city list and the calculator arrive in either order. */
+  get canDraw() {
+    return dates.isLoaded && reader.place !== undefined;
+  }
+
   get progress() {
     return dates.progress;
   }
@@ -158,6 +163,12 @@ class Calendar {
     this.#moved = undefined;
     reader.place = place;
     dates.compute(place, at);
+  }
+
+  /** A city chosen by name is the one to open with next time. */
+  choose(place: Place) {
+    reader.remember(place);
+    this.goTo(place);
   }
 
   goNear(latitude: number, longitude: number) {

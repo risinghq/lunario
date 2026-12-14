@@ -23,6 +23,8 @@ class Dates {
   /** The part of the download that arrived. */
   progress = $state(0);
   events = $state.raw<Event[]>([]);
+  /** Whether the drawings can ask the calculator for positions. */
+  isLoaded = $state(false);
 
   #year = $state(
     within(Number(linked.get("year")) || new Date().getUTCFullYear()),
@@ -42,6 +44,7 @@ class Dates {
   async load() {
     this.status = "loading";
     const module = await load((part) => (this.progress = part));
+    this.isLoaded = true;
     this.#worker = new Worker(new URL("./worker.ts", import.meta.url), {
       type: "module",
     });

@@ -53,7 +53,7 @@
       role="tabpanel"
       aria-labelledby={tabId(calendar.view)}
     >
-      {#if calendar.place}
+      {#if calendar.canDraw}
         {#if calendar.view === "globe"}
           <Globe />
           <p class="legend" data-shaded={isShaded || undefined}>
@@ -70,7 +70,7 @@
 
     <Detail />
 
-    {#if calendar.selected && calendar.place && calendar.view !== "calendar"}
+    {#if calendar.selected && calendar.canDraw && calendar.view !== "calendar"}
       <Timeline />
     {/if}
   </div>
