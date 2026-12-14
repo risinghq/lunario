@@ -41,6 +41,23 @@ impl Selection {
     }
 }
 
+/// Every topic a reader can subscribe to, as JSON, in the order they are
+/// offered. A highlighted one is in a feed that names no topics.
+#[wasm_bindgen]
+pub fn topics() -> String {
+    let topics: Vec<_> = Topic::ALL
+        .into_iter()
+        .map(|topic| {
+            serde_json::json!({
+                "slug": topic.slug(),
+                "highlighted": Topic::HIGHLIGHTS.contains(&topic),
+            })
+        })
+        .collect();
+
+    serde_json::Value::Array(topics).to_string()
+}
+
 /// The iCalendar file of two years. `offset` gives the minutes that the place's
 /// clocks are ahead of UTC at a Unix time in milliseconds.
 #[wasm_bindgen]

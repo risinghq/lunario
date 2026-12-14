@@ -12,7 +12,7 @@ use serde::Serialize;
 use wasm_bindgen::prelude::wasm_bindgen;
 
 use crate::entry::Entry;
-pub use crate::feed::{Selection, calendar_file, feed};
+pub use crate::feed::{Selection, calendar_file, feed, topics};
 pub use crate::sky::{objects, sky};
 
 const CLOCK: Clock = Clock::Utc;
