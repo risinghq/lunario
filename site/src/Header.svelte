@@ -3,9 +3,9 @@
   import { calendar } from "./calendar.svelte";
 
   const LINKS = [
-    ["/explore", "explore"],
+    ["/", "explore"],
     ["/dates", "dates"],
-    ["/about", "questions"],
+    ["/about", "about"],
   ] as const;
 
   let scrolled = $state(0);
@@ -28,7 +28,7 @@
       {#each LINKS as [route, label] (route)}
         <a
           href={calendar.href(route)}
-          aria-current={page.route.id?.startsWith(route) ? "page" : undefined}
+          aria-current={page.route.id === route ? "page" : undefined}
           >{text.nav[label]}</a
         >
       {/each}

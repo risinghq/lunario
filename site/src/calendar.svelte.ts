@@ -17,7 +17,7 @@ const HOUR = 60 * MINUTE;
 export const views = ["globe", "system", "calendar"] as const;
 export type View = (typeof views)[number];
 
-export type Route = "/" | "/dates" | "/explore" | "/subscribe" | "/about";
+export type Route = "/" | "/dates" | "/subscribe" | "/about";
 
 class Calendar {
   view = $state<View>(
@@ -196,13 +196,14 @@ class Calendar {
   /** What a route's address holds: the city, the year and what is open. */
   query(route: Route): string {
     const { place } = reader;
-    const explore = route === "/explore";
+    const drawing = route === "/";
     return queryString({
       lang: reader.lang,
       year: String(dates.year),
       at: place && `${place.latitude},${place.longitude}`,
-      event: explore ? this.selected?.id : undefined,
-      view: explore && this.view !== "globe" ? this.view : undefined,
+      // Only a picked event, so that a kept address moves on with the sky.
+      event: drawing ? this.#picked : undefined,
+      view: drawing && this.view !== "globe" ? this.view : undefined,
       topics: route === "/subscribe" ? subscription.param : undefined,
     });
   }

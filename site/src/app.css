@@ -3,7 +3,11 @@ body {
   margin: 0;
 }
 
+/* A short page still ends with its footer at the bottom of the window. */
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
   overflow-x: clip;
   background: var(--paper);
   color: var(--fg);
@@ -269,78 +273,38 @@ svg:not(.glyph, .moon-disc) {
 /* Page */
 
 main {
+  flex: 1 0 auto;
   width: var(--page);
   margin-inline: auto;
 }
 
-/* Hero */
+/* Keeps the footer off screen while the dates below the drawing are computed. */
+main:has(> .explorer) {
+  min-height: 100svh;
+}
 
-.hero {
+/* What the drawing is about, above it */
+
+.sky-head {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
-  padding-block: 5.5rem 1.5rem;
-  text-align: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding-block: 5.5rem var(--space-4);
 
   & h1 {
-    max-width: 30ch;
-    font-size: clamp(2rem, 4vw, 3rem);
-    letter-spacing: -0.045em;
-    line-height: 1.02;
-  }
-}
-
-.hero-sub {
-  max-width: 34rem;
-  color: var(--fg-muted);
-  font-size: var(--text-lg);
-  text-wrap: pretty;
-}
-
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  max-width: 100%;
-  min-height: 2rem;
-  padding: 0 var(--space-3);
-  border: 0;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--accent) 10%, var(--paper));
-  color: var(--fg);
-  font: inherit;
-  cursor: pointer;
-
-  &[data-empty] {
-    visibility: hidden;
-  }
-
-  & b {
-    color: var(--accent);
-    font-weight: 600;
-  }
-
-  & span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  & time {
-    color: var(--fg-muted);
-    white-space: nowrap;
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    text-wrap: balance;
   }
 }
 
 .where {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: var(--space-3);
-  width: 100%;
-  margin-block-start: var(--space-2);
-  text-align: start;
 
   /* The city and the year name themselves; the labels stay for screen readers. */
   & [data-slot="field-label"] {
@@ -356,6 +320,7 @@ main {
 .place {
   position: relative;
   flex: 1 1 12rem;
+  width: 18rem;
   max-width: 20rem;
 }
 
@@ -759,7 +724,7 @@ button.cell {
 /* The dates */
 
 .events,
-.questions {
+.about {
   padding-block-start: clamp(4rem, 9vw, 7rem);
 }
 
@@ -788,9 +753,8 @@ button.cell {
   padding-block-start: var(--space-5);
 
   & h2 {
-    margin-block-end: var(--space-4);
+    margin-block-end: var(--space-3);
     font-size: var(--text-lg);
-    text-align: center;
   }
 }
 
@@ -804,13 +768,6 @@ main > .message {
   align-content: start;
   min-height: 100svh;
   padding-block-start: var(--space-6);
-}
-
-/* The year and place above the drawing */
-
-main > .where {
-  padding-block-start: 5.5rem;
-  margin-block-end: var(--space-4);
 }
 
 .filters,
@@ -988,76 +945,59 @@ main > .where {
   }
 }
 
-/* Questions */
+/* About: each question beside its answer, none of them folded away */
 
-.questions-list {
-  max-width: 52rem;
+.about {
+  display: grid;
+  gap: var(--space-5);
+  width: min(56rem, 100%);
   margin-inline: auto;
 
-  & details {
-    background: var(--dash-h) top / 100% 1px no-repeat;
-
-    &:last-of-type {
-      background:
-        var(--dash-h) top / 100% 1px no-repeat,
-        var(--dash-h) bottom / 100% 1px no-repeat;
-    }
-  }
-
-  & summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    padding-block: 1.25rem;
-    color: var(--fg-muted);
-    font-size: clamp(1.125rem, 2vw, 1.5rem);
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    list-style: none;
-    cursor: pointer;
-
-    &::-webkit-details-marker {
-      display: none;
-    }
-
-    &::after {
-      color: var(--accent);
-      content: "+";
-      transition: rotate 0.2s var(--ease);
-    }
-
-    &:hover {
-      color: var(--fg);
-    }
-  }
-
-  & details[open] summary {
-    color: var(--fg);
-
-    &::after {
-      rotate: 45deg;
-    }
-  }
-
-  & p {
-    max-width: 46ch;
-    padding-block-end: 1.25rem;
-    color: var(--fg-muted);
-    font-size: var(--text-lg);
-    text-wrap: pretty;
+  & h1 {
+    font-size: clamp(1.875rem, 3.4vw, 2.875rem);
+    letter-spacing: -0.04em;
   }
 }
 
-.credits {
-  max-width: 52rem;
-  margin: var(--space-4) auto 0;
-  color: var(--fg-subtle);
-  font-size: var(--text-sm);
-  text-align: center;
+.about-rows {
+  & section {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-2) var(--space-5);
+    padding: var(--space-4);
+  }
+
+  & section + section {
+    border-block-start: 1px dashed var(--dash-color);
+  }
+
+  & h2 {
+    font-size: var(--text-lg);
+  }
+
+  & p,
+  & ul {
+    max-width: 52ch;
+    color: var(--fg-muted);
+    text-wrap: pretty;
+  }
+
+  & ul {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 
   & a {
-    color: inherit;
+    color: var(--accent);
+  }
+
+  @media (width < 40rem) {
+    & section {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 }
 
@@ -1169,40 +1109,6 @@ main > .where {
   }
 }
 
-/* The last word */
-
-.close {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-4);
-  margin-block: clamp(4rem, 9vw, 7rem) 2rem;
-  padding: clamp(2.5rem, 6vw, 4.5rem) 1.5rem;
-  border-radius: var(--radius);
-  background: var(--accent-fill);
-  color: var(--on-accent);
-  text-align: center;
-
-  & h2 {
-    max-width: 22ch;
-    font-size: clamp(1.75rem, 3.5vw, 2.75rem);
-    letter-spacing: -0.04em;
-  }
-
-  & p {
-    max-width: 34rem;
-    font-size: var(--text-lg);
-  }
-
-  & .primary {
-    background: #fff;
-    color: #101216;
-
-    &:focus-visible {
-      outline-color: #fff;
-    }
-  }
-}
-
 .footer {
   display: flex;
   flex-wrap: wrap;
@@ -1210,6 +1116,7 @@ main > .where {
   gap: var(--space-3);
   width: var(--page);
   margin-inline: auto;
+  margin-block-start: var(--space-6);
   padding-block: var(--space-5);
   border-block-start: 1px dashed var(--dash-color);
   color: var(--fg-muted);
@@ -1293,11 +1200,10 @@ main > .where {
   }
 
   /* The bar has a second row here. */
-  .hero,
+  .sky-head,
   .events,
-  .questions,
-  .subscribe,
-  main > .where {
+  .about,
+  .subscribe {
     padding-block-start: 7.5rem;
   }
 }
