@@ -3,8 +3,10 @@
 
 mod angle;
 mod data;
+mod drawing;
 mod eclipses;
 
+use std::collections::HashMap;
 use std::error::Error;
 
 use lunario::Year;
@@ -22,7 +24,9 @@ const TEMPLATE: &str = include_str!("calendar.typ");
 
 pub fn render(year: &Year, events: &[Event]) -> Result<Vec<u8>, Box<dyn Error>> {
     let data = serde_json::to_vec(&data::document(year, events))?;
-    let world = Template::new(data)?;
+    let mut files = vec![("/data.json".to_owned(), data)];
+    files.extend(eclipses::figures(year, events));
+    let world = Template::new(files)?;
     let document = typst::compile::<PagedDocument>(&world)
         .output
         .map_err(|errors| messages(&errors))?;
@@ -38,29 +42,32 @@ fn messages(errors: &[SourceDiagnostic]) -> String {
         .join("; ")
 }
 
-/// All that Typst may read: the template, the year's data and the built-in fonts.
+/// All that Typst may read: the template, the year's data and figures, and the
+/// built-in fonts.
 struct Template {
     library: LazyHash<Library>,
     book: LazyHash<FontBook>,
     fonts: Vec<Font>,
     source: Source,
-    data_id: FileId,
-    data: Bytes,
+    files: HashMap<FileId, Bytes>,
 }
 
 impl Template {
-    fn new(data: Vec<u8>) -> Result<Self, Box<dyn Error>> {
+    fn new(files: Vec<(String, Vec<u8>)>) -> Result<Self, Box<dyn Error>> {
         let fonts: Vec<Font> = typst_assets::fonts()
             .flat_map(|data| Font::iter(Bytes::new(data)))
             .collect();
+        let files = files
+            .into_iter()
+            .map(|(path, data)| Ok((file_id(&path)?, Bytes::new(data))))
+            .collect::<Result<_, Box<dyn Error>>>()?;
 
         Ok(Self {
             library: LazyHash::new(Library::default()),
             book: LazyHash::new(FontBook::from_fonts(&fonts)),
             fonts,
             source: Source::new(file_id("/calendar.typ")?, TEMPLATE.to_owned()),
-            data_id: file_id("/data.json")?,
-            data: Bytes::new(data),
+            files,
         })
     }
 }
@@ -93,11 +100,7 @@ impl World for Template {
     }
 
     fn file(&self, id: FileId) -> FileResult<Bytes> {
-        if id == self.data_id {
-            Ok(self.data.clone())
-        } else {
-            Err(missing(id))
-        }
+        self.files.get(&id).cloned().ok_or_else(|| missing(id))
     }
 
     fn font(&self, index: usize) -> Option<Font> {

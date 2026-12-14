@@ -1263,6 +1263,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sofars",
+ "tidemap",
  "typst",
  "typst-assets",
  "typst-layout",
@@ -2187,6 +2188,19 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "tidemap"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7be9d1a31d79c409fe19e5efb4339bc96e09516eb9ddc633ebed0bfdc57be91d"
+dependencies = [
+ "base64 0.23.1",
+ "flate2",
+ "png",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

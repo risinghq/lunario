@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 
 use super::angle;
 use super::data::{day, day_in_words, minute, second};
+use super::drawing;
 use crate::when::in_peru;
 
 pub fn chapter(year: &Year, events: &[Event]) -> Value {
@@ -19,6 +20,34 @@ pub fn chapter(year: &Year, events: &[Event]) -> Value {
         })
         .collect();
     json!(eclipses)
+}
+
+/// The figures of the chapter: the path the template reads and its SVG.
+pub fn figures(year: &Year, events: &[Event]) -> Vec<(String, Vec<u8>)> {
+    let figure = |name, maximum, svg: String| (figure_path(name, year, maximum), svg.into_bytes());
+
+    events
+        .iter()
+        .flat_map(|event| match &event.phenomenon {
+            Phenomenon::SolarEclipse(eclipse) => vec![figure(
+                "map",
+                eclipse.maximum,
+                drawing::solar_map(year, eclipse),
+            )],
+            Phenomenon::LunarEclipse(eclipse) => vec![
+                figure("map", eclipse.maximum, drawing::lunar_map(year, eclipse)),
+                figure("shadow", eclipse.maximum, drawing::moon_in_shadow(eclipse)),
+            ],
+            _ => Vec::new(),
+        })
+        .collect()
+}
+
+/// The day tells the eclipses of a year apart.
+fn figure_path(name: &str, year: &Year, maximum: Instant) -> String {
+    let at = year.clock().date_time(maximum);
+
+    format!("/{name}-{:02}-{:02}.svg", at.month, at.day)
 }
 
 fn solar(year: &Year, eclipse: &SolarEclipse) -> Value {
@@ -41,6 +70,7 @@ fn solar(year: &Year, eclipse: &SolarEclipse) -> Value {
 
     json!({
         "body": "Sol",
+        "map": figure_path("map", year, eclipse.maximum),
         "kind": kind,
         "day": day(year, eclipse.maximum),
         "long_day": day_in_words(year, eclipse.maximum),
@@ -80,6 +110,8 @@ fn lunar(year: &Year, eclipse: &LunarEclipse) -> Value {
 
     json!({
         "body": "Luna",
+        "map": figure_path("map", year, eclipse.maximum),
+        "shadow": figure_path("shadow", year, eclipse.maximum),
         "kind": spanish::lunar_kind(eclipse.kind),
         "day": day(year, eclipse.maximum),
         "long_day": day_in_words(year, eclipse.maximum),

@@ -30,7 +30,11 @@
 #show figure.caption: set text(size: 9pt)
 #show figure: set block(above: 1.2em, below: 1.4em)
 #set figure(numbering: n => str(counter(heading).get().first()) + "." + str(n))
-#show heading.where(level: 1): it => counter(figure.where(kind: table)).update(0) + it
+#show heading.where(level: 1): it => {
+  counter(figure.where(kind: table)).update(0)
+  counter(figure.where(kind: image)).update(0)
+  it
+}
 
 // `align` takes one letter for each column: l, c or r.
 #let rows-table(heads, rows, align) = {
@@ -49,6 +53,8 @@
 
 // Moves to the next page instead of splitting.
 #let whole(body) = block(breakable: false, width: 100%, body)
+
+#let drawing(path, title) = whole(figure(image(path), caption: title, supplement: "Figura"))
 
 // A long narrow table runs down two columns of the page.
 #let long-table(title, heads, rows, align) = {
@@ -223,6 +229,18 @@ En un eclipse de Sol la Luna pasa entre la Tierra y el Sol. Es total donde la Lu
 
     Si el eclipse se ve en el Perú, otro cuadro da las horas en que se ve desde cada ciudad. En un eclipse de Luna son las horas en que la Luna está en la umbra, o en la penumbra si no llega a la umbra. Un asterisco (\*) indica que a esa hora el Sol o la Luna sale o se pone con el eclipse en curso. La magnitud dice qué parte del diámetro del Sol cubre la Luna, o qué parte del diámetro de la Luna está en la sombra. La magnitud y la altura sobre el horizonte son las del máximo que se ve desde la ciudad.
   ]
+  if data.eclipses.any(eclipse => eclipse.body == "Sol") [
+    == Cómo leer los mapas de los eclipses de Sol
+
+    El mapa muestra la Tierra desde el espacio, con el lugar del máximo en el centro, marcado con un asterisco. El eclipse se ve dentro de la zona celeste. Las líneas azules unen los lugares con la misma magnitud máxima. Las líneas verdes unen los lugares donde el máximo ocurre a la misma hora. Las dos se trazan solo donde el máximo ocurre con el Sol sobre el horizonte. La franja roja es donde el eclipse es anular, y la azul oscura, donde es total. P1 y P4 marcan dónde toca la Tierra la penumbra por primera y por última vez.
+  ]
+  if data.eclipses.any(eclipse => eclipse.body == "Luna") [
+    == Cómo leer las figuras de los eclipses de Luna
+
+    La primera figura muestra el paso de la Luna por la sombra de la Tierra, como se ve en el cielo con el norte arriba y el este a la izquierda. El círculo gris es la penumbra y el rojo es la umbra. Los círculos pequeños son la Luna en cada contacto y en el máximo.
+
+    La segunda muestra desde dónde se ve. Cada curva une los lugares donde la Luna sale o se pone en el momento de un contacto. En la zona clara se ve todo el eclipse, y en la más oscura no se ve nada. En las zonas intermedias la Luna sale o se pone con el eclipse en curso. El asterisco marca el lugar que tiene la Luna en el cenit durante el máximo.
+  ]
 }
 
 #for eclipse in data.eclipses { whole[
@@ -245,7 +263,16 @@ En un eclipse de Sol la Luna pasa entre la Tierra y el Sol. Es total donde la Lu
       "lrrrrr",
     )
   }
-] }
+]
+  if eclipse.body == "Sol" {
+    drawing(eclipse.map)[Dónde se ve el eclipse #eclipse.kind de Sol del #eclipse.long_day. Horas en UT.]
+  } else {
+    whole[
+      #drawing(eclipse.shadow)[La Luna y la sombra de la Tierra en el eclipse del #eclipse.long_day.]
+      #drawing(eclipse.map)[Dónde se ve el eclipse #eclipse.kind de Luna del #eclipse.long_day.]
+    ]
+  }
+}
 
 = Configuraciones planetarias
 
@@ -355,7 +382,7 @@ Las fechas, los radiantes y las tasas de las lluvias de meteoros provienen del c
 
 El método y la organización del calendario siguen el trabajo de Vera Cervantes, Fabián Vásquez y Gonzales Quevedo, publicado en la _Revista de Investigación de Física_ 29(1), 2026, #link("https://doi.org/10.15381/rif.29i1.31971")[doi:10.15381/rif.29i1.31971]. El programa vuelve a calcular todos los valores.
 
-Los eclipses se calculan a partir de las mismas efemérides y se compararon con los catálogos de Fred Espenak (Goddard Space Flight Center, NASA).
+Los eclipses se calculan a partir de las mismas efemérides y se compararon con los catálogos de Fred Espenak (Goddard Space Flight Center, NASA). Las costas de los mapas provienen de Natural Earth.
 
 Las horas en UT son horas UTC. El último segundo intercalar se añadió al final del 2016, y se supone que no habrá otros.
 

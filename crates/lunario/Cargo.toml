@@ -19,6 +19,7 @@ cli = [
     "dep:clap",
     "dep:serde",
     "dep:serde_json",
+    "dep:tidemap",
     "dep:typst",
     "dep:typst-assets",
     "dep:typst-layout",
@@ -30,6 +31,7 @@ clap = { version = "4.6.10", features = ["derive"], optional = true }
 serde = { version = "1.0.230", features = ["derive"], optional = true }
 serde_json = { version = "1.0.157", features = ["preserve_order"], optional = true }
 sofars = "0.6.3"
+tidemap = { version = "0.2.1", default-features = false, optional = true }
 typst = { version = "0.15.1", optional = true }
 typst-assets = { version = "0.15.1", features = ["fonts"], optional = true }
 typst-layout = { version = "0.15.1", optional = true }
