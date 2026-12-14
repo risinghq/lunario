@@ -68,7 +68,7 @@ const es = {
     ],
     [
       "¿De dónde salen los números?",
-      "Las posiciones vienen de DE440, la efeméride del JPL de la NASA. Tu navegador calcula cada fecha cuando abres la página. Ningún servidor guarda una lista.",
+      "Las posiciones vienen de DE440, la efeméride del JPL de la NASA. Tu navegador calcula las fechas cuando abres la página. Si te suscribes, nuestro servidor calcula las mismas fechas para tu calendario.",
     ],
     [
       "¿Por qué cambian las horas entre ciudades?",
@@ -76,7 +76,7 @@ const es = {
     ],
     [
       "¿Puedo ponerlo en mi calendario?",
-      "Sí. Puedes agregarlo directo a Google Calendar con tu cuenta, o descargar un archivo .ics para Apple u Outlook. Van los eventos que muestre tu lista.",
+      "Sí. Elige tu ciudad y lo que quieres ver, y suscríbete desde Google Calendar, Apple u Outlook. No pide cuenta ni inicio de sesión.",
     ],
   ] as [string, string][],
   methodLink: "Cómo se calcula",
@@ -93,33 +93,35 @@ const es = {
   noEvents: "Ningún evento coincide con lo que elegiste.",
   showAll: "Mostrar todo",
   count: (count: number) => (count === 1 ? "1 evento" : `${count} eventos`),
-  addSummary: (count: number, year: number, place: string) =>
-    `${count === 1 ? "1 evento" : `${count} eventos`} de ${year} para ${place}: los que muestra tu lista. Fíltrala para llevar menos.`,
-  toGoogle: "Agregar a Google Calendar",
-  googleNote:
-    "Crea un calendario nuevo en tu cuenta, y lunario solo puede tocar ese. Nada pasa por nuestros servidores.",
-  privacy: "Privacidad",
-  waiting: "Esperando a Google…",
-  addingEvents: (done: number, total: number) =>
-    `Agregando ${done} de ${total}`,
-  added: (count: number, name: string) =>
-    `Listo. El calendario «${name}» tiene ${count === 1 ? "1 evento" : `${count} eventos`}.`,
-  openGoogle: "Abrir Google Calendar",
-  addFailed: {
-    blocked:
-      "El navegador bloqueó la ventana de Google. Permite las ventanas emergentes y vuelve a intentarlo.",
-    denied:
-      "Falta el permiso para crear el calendario. Vuelve a intentarlo y márcalo en la ventana de Google.",
-    other:
-      "No se pudo terminar. Vuelve a intentarlo: los eventos no se duplican.",
+  subscribeTitle: "Suscríbete al cielo",
+  subscribeLead:
+    "Elige tu ciudad y lo que quieres ver. Las fechas llegan a tu calendario y se actualizan solas.",
+  choose: (year: number) => `Qué quieres recibir (fechas de ${year})`,
+  topics: {
+    eclipses: "Eclipses",
+    meteors: "Lluvias de meteoros",
+    moons: "Lunas nuevas y llenas",
+    planets: "Mejores días para ver los planetas",
+    seasons: "Estaciones, órbita de la Tierra y Sol en el cenit",
+    occultations: "La Luna tapa un planeta o una estrella",
+    conjunctions: "Conjunciones: encuentros en el cielo",
+    "lunar-details": "Cuartos de la Luna, perigeo y apogeo",
+    "solar-conjunctions": "Planetas en conjunción con el Sol (no se ven)",
   },
+  chosen: (total: number, year: number) =>
+    `${total === 1 ? "1 evento" : `${total} eventos`} en ${year}. El calendario trae siempre este año y el siguiente.`,
+  chooseOne: "Marca al menos una opción.",
+  copyLink: "Copiar enlace",
+  copied: "Enlace copiado. Pégalo donde tu calendario pida una dirección.",
+  copyByHand: "No se pudo copiar. Copia esta dirección:",
+  subscribeNote:
+    "Google Calendar solo permite suscribirse desde una computadora; después aparece también en tu teléfono. Google puede tardar horas en actualizar.",
   file: "Descargar archivo .ics",
-  fileNote: "Para Apple Calendar, Outlook y otros calendarios.",
+  fileNote: "Una copia fija de este año y el siguiente, sin actualizaciones.",
   almanac: (year: number) => `Descargar el almanaque ${year} (PDF)`,
   almanacNote: "El año completo para imprimir, calculado para Perú.",
-  close: "Cerrar",
   closeLead:
-    "Lleva las fechas de tu lista a Google Calendar, Apple u Outlook.",
+    "Suscríbete y las fechas llegan solas a Google Calendar, Apple u Outlook.",
   loading: "Descargando las posiciones de los planetas",
   computing: "Calculando el año",
   failed: "No se pudo cargar el calendario.",
@@ -197,7 +199,7 @@ const en: typeof es = {
     ],
     [
       "Where do the numbers come from?",
-      "Positions come from DE440, the NASA JPL ephemeris. Your browser computes every date when you open the page. No server keeps a list.",
+      "Positions come from DE440, the NASA JPL ephemeris. Your browser computes the dates when you open the page. If you subscribe, our server computes the same dates for your calendar.",
     ],
     [
       "Why do times change from city to city?",
@@ -205,7 +207,7 @@ const en: typeof es = {
     ],
     [
       "Can I put it in my calendar?",
-      "Yes. Sign in with Google to add it straight to Google Calendar, or download an .ics file for Apple or Outlook. Either way you get the events your list is showing.",
+      "Yes. Pick your city and what you want to see, then subscribe from Google Calendar, Apple or Outlook. No account and no sign-in.",
     ],
   ],
   methodLink: "How it is computed",
@@ -222,30 +224,35 @@ const en: typeof es = {
   noEvents: "No event matches what you chose.",
   showAll: "Show everything",
   count: (count) => (count === 1 ? "1 event" : `${count} events`),
-  addSummary: (count, year, place) =>
-    `${count === 1 ? "1 event" : `${count} events`} of ${year} for ${place}: the ones your list shows. Filter it to take fewer.`,
-  toGoogle: "Add to Google Calendar",
-  googleNote:
-    "Creates a new calendar in your account, and lunario can only touch that one. Nothing passes through our servers.",
-  privacy: "Privacy",
-  waiting: "Waiting for Google…",
-  addingEvents: (done, total) => `Adding ${done} of ${total}`,
-  added: (count, name) =>
-    `Done. The calendar “${name}” has ${count === 1 ? "1 event" : `${count} events`}.`,
-  openGoogle: "Open Google Calendar",
-  addFailed: {
-    blocked:
-      "The browser blocked Google's window. Allow pop-ups and try again.",
-    denied:
-      "Permission to create the calendar is missing. Try again and tick it in Google's window.",
-    other: "It did not finish. Try again: events are not duplicated.",
+  subscribeTitle: "Subscribe to the sky",
+  subscribeLead:
+    "Pick your city and what you want to see. The dates arrive in your calendar and stay up to date.",
+  choose: (year) => `What you want (dates in ${year})`,
+  topics: {
+    eclipses: "Eclipses",
+    meteors: "Meteor showers",
+    moons: "New and full moons",
+    planets: "Best days to see the planets",
+    seasons: "Seasons, the Earth's orbit and the Sun overhead",
+    occultations: "The Moon covers a planet or a star",
+    conjunctions: "Conjunctions: meetings in the sky",
+    "lunar-details": "Quarter moons, perigee and apogee",
+    "solar-conjunctions": "Planets in conjunction with the Sun (not visible)",
   },
+  chosen: (total, year) =>
+    `${total === 1 ? "1 event" : `${total} events`} in ${year}. The calendar always holds this year and the next.`,
+  chooseOne: "Tick at least one.",
+  copyLink: "Copy link",
+  copied: "Link copied. Paste it where your calendar asks for an address.",
+  copyByHand: "It could not be copied. Copy this address:",
+  subscribeNote:
+    "Google Calendar only lets you subscribe from a computer; it shows up on your phone afterwards. Google can take hours to update.",
   file: "Download .ics file",
-  fileNote: "For Apple Calendar, Outlook and other calendars.",
+  fileNote: "A fixed copy of this year and the next, with no updates.",
   almanac: (year) => `Download the ${year} almanac (PDF)`,
   almanacNote: "The whole year to print, in Spanish, computed for Peru.",
-  close: "Close",
-  closeLead: "Take the dates in your list to Google Calendar, Apple or Outlook.",
+  closeLead:
+    "Subscribe and the dates arrive by themselves in Google Calendar, Apple or Outlook.",
   loading: "Downloading the positions of the planets",
   computing: "Computing the year",
   failed: "The calendar did not load.",

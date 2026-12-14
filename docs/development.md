@@ -43,26 +43,26 @@ page hides those links.
 changes the crates or the page also deploys it to
 <https://opensource.rising.sh/lunario>.
 
-## Adding to Google Calendar
+## The calendar feed
 
-The page asks Google for a token in the browser and writes the events itself.
-There is no server, and the token is not stored.
+A calendar app subscribes to one address per city:
 
-- The OAuth client is `lunario`, in the Google Cloud project `teams-rising-sh`
-  that the rising.sh apps share. Its ID is in
-  [signin.ts](../site/src/signin.ts). It is public and has no use for a secret.
-- It accepts `https://opensource.rising.sh` and `http://localhost:5173`, so test
-  sign-in on the default port.
-- The only scope is `calendar.app.created`: the page can write to calendars it
-  created and no others. A broader scope puts the shared consent screen back into
-  Google's review.
-- That scope cannot list calendars, so the browser remembers the ID of the one it
-  made for each place. Another browser makes a second calendar.
-- [gcal.ts](../site/src/gcal.ts) gives each event an ID from its UID, so adding
-  twice updates the events instead of duplicating them.
+```text
+https://opensource.rising.sh/lunario/calendar.ics?at=-12.05,-77.04&zone=America/Lima&city=Lima&lang=es&topics=eclipses,meteors
+```
 
-A change in what the page sends to Google also changes the
-[privacy page](https://rising.sh/privacy/).
+[The Worker](../site/server/index.ts) checks the parameters and builds the file
+with the same crate the page runs. The file holds the current year and the next,
+and is cached for 12 hours. Without `topics` it holds the highlighted ones, which
+[topic.rs](../crates/lunario/src/topic.rs) lists.
+
+`bun run dev` serves no feed. To try one, build the site and run the Worker:
+
+```bash
+cd site
+bun run build
+bunx wrangler dev
+```
 
 ## Rebuilding the list of places
 

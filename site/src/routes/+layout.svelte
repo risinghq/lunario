@@ -6,7 +6,6 @@
   import type { Snippet } from "svelte";
   import { afterNavigate, replaceState } from "$app/navigation";
   import { page } from "$app/state";
-  import AddDialog from "../AddDialog.svelte";
   import { calendar, type Route } from "../calendar.svelte";
   import Header from "../Header.svelte";
 
@@ -56,5 +55,3 @@
   <p><b>lunario</b> {text.tagline}</p>
   <a href={SOURCE}>{text.source}</a>
 </footer>
-
-<AddDialog />

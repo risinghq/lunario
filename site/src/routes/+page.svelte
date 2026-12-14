@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { canAdd } from "../actions";
-  import { adding } from "../adding.svelte";
   import { calendar } from "../calendar.svelte";
   import EventRow from "../EventRow.svelte";
   import Hero from "../Hero.svelte";
@@ -40,8 +38,6 @@
   <section class="close">
     <h2>{text.closeTitle}</h2>
     <p>{text.closeLead}</p>
-    <button class="primary" disabled={!canAdd()} onclick={() => adding.show()}
-      >{text.add}</button
-    >
+    <a class="primary" href={calendar.href("/subscribe")}>{text.add}</a>
   </section>
 {/if}

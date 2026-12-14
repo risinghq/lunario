@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { canAdd } from "./actions";
-  import { adding } from "./adding.svelte";
   import { calendar } from "./calendar.svelte";
   import EventRow from "./EventRow.svelte";
   import { categories, type Event } from "./events";
@@ -125,11 +123,7 @@
       <p role="status">
         {#if calendar.events.length}{text.count(calendar.shown.length)}{/if}
       </p>
-      <button
-        class="soft"
-        disabled={!canAdd()}
-        onclick={() => adding.show()}>{text.add}</button
-      >
+      <a class="soft" href={calendar.href("/subscribe")}>{text.add}</a>
     </div>
   </div>
 </section>

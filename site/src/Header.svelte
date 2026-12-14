@@ -1,7 +1,5 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { canAdd } from "./actions";
-  import { adding } from "./adding.svelte";
   import { calendar } from "./calendar.svelte";
 
   const LINKS = [
@@ -42,9 +40,10 @@
         aria-label={text.otherLanguage}
         onclick={() => (calendar.lang = other)}>{other.toUpperCase()}</button
       >
-      <button class="primary" disabled={!canAdd()} onclick={() => adding.show()}
-        >{text.add}</button
-      >
+      <!-- On its own page the button would lead nowhere. -->
+      {#if !page.route.id?.startsWith("/subscribe")}
+        <a class="primary" href={calendar.href("/subscribe")}>{text.add}</a>
+      {/if}
     </div>
   </div>
 </header>

@@ -7,6 +7,7 @@ import { dates } from "./dates.svelte";
 import type { Category, Event, Lang } from "./events";
 import { nearest, type Place } from "./place";
 import { reader } from "./reader.svelte";
+import { subscription } from "./subscription.svelte";
 
 export { FIRST_YEAR, LAST_YEAR } from "./dates.svelte";
 
@@ -16,7 +17,7 @@ const HOUR = 60 * MINUTE;
 export const views = ["globe", "system", "calendar"] as const;
 export type View = (typeof views)[number];
 
-export type Route = "/" | "/dates" | "/explore" | "/about";
+export type Route = "/" | "/dates" | "/explore" | "/subscribe" | "/about";
 
 class Calendar {
   view = $state<View>(
@@ -191,6 +192,7 @@ class Calendar {
       at: place && `${place.latitude},${place.longitude}`,
       event: explore ? this.selected?.id : undefined,
       view: explore && this.view !== "globe" ? this.view : undefined,
+      topics: route === "/subscribe" ? subscription.param : undefined,
     });
   }
 
