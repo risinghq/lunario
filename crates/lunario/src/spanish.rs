@@ -1,6 +1,6 @@
-//! The calendar's wording in Spanish, for a reader in Peru.
+//! The calendar's wording in Spanish.
 
-use crate::calendar::{Event, Phenomenon, Season};
+use crate::calendar::{Event, Phenomenon, Season, subject_first};
 use crate::eclipses::{LunarKind, SolarKind};
 use crate::meteors::Shower;
 use crate::moon::{ApsisKind, NotableFullMoon, Phase};
@@ -25,8 +25,21 @@ pub const MONTHS: [&str; 12] = [
     "diciembre",
 ];
 
-/// One line that says what happens, such as "Conjunción de Marte con la Luna".
+/// The title, and for an eclipse or an occultation whether Peru sees it.
 pub fn describe(event: &Event, year: &Year) -> String {
+    let title = title(event, year);
+    let seen = match event.phenomenon {
+        Phenomenon::SolarEclipse(eclipse) => peru::sees_solar(&eclipse, year.clock()),
+        Phenomenon::LunarEclipse(eclipse) => peru::sees_lunar(&eclipse, year.clock()),
+        Phenomenon::Occultation(occultation) => peru::sees_occultation(&occultation, year.clock()),
+        _ => return title,
+    };
+
+    format!("{title}. {}", visibility(seen))
+}
+
+/// One line that says what happens, such as "Conjunción de Marte con la Luna".
+pub fn title(event: &Event, year: &Year) -> String {
     match event.phenomenon {
         Phenomenon::Season(season) => season_name(season).to_owned(),
         Phenomenon::Perihelion(_) => "El Sol en el perihelio".to_owned(),
@@ -39,21 +52,15 @@ pub fn describe(event: &Event, year: &Year) -> String {
             ApsisKind::Perigee => "La Luna en su perigeo".to_owned(),
             ApsisKind::Apogee => "La Luna en su apogeo".to_owned(),
         },
-        Phenomenon::SolarEclipse(eclipse) => format!(
-            "Eclipse {} de Sol. {}",
-            solar_kind(eclipse.kind),
-            visibility(peru::sees_solar(&eclipse, year.clock()))
-        ),
-        Phenomenon::LunarEclipse(eclipse) => format!(
-            "Eclipse {} de Luna. {}",
-            lunar_kind(eclipse.kind),
-            visibility(peru::sees_lunar(&eclipse, year.clock()))
-        ),
-        Phenomenon::Occultation(occultation) => format!(
-            "Ocultación {} por la Luna. {}",
-            of(occultation.object),
-            visibility(peru::sees_occultation(&occultation, year.clock()))
-        ),
+        Phenomenon::SolarEclipse(eclipse) => {
+            format!("Eclipse {} de Sol", solar_kind(eclipse.kind))
+        }
+        Phenomenon::LunarEclipse(eclipse) => {
+            format!("Eclipse {} de Luna", lunar_kind(eclipse.kind))
+        }
+        Phenomenon::Occultation(occultation) => {
+            format!("Ocultación {} por la Luna", of(occultation.object))
+        }
         Phenomenon::Conjunction { first, second, .. } => {
             let (subject, other) = subject_first(first, second);
             format!("Conjunción {} con {}", of(subject), the(other))
@@ -203,14 +210,6 @@ fn solar_conjunction(planet: Body, conjunction: &SolarConjunction) -> String {
             format!("Conjunción superior de {name} con el Sol")
         }
         _ => format!("Conjunción de {name} con el Sol"),
-    }
-}
-
-/// A planet goes before the Moon, and the Moon before a star.
-fn subject_first(first: Object, second: Object) -> (Object, Object) {
-    match (first, second) {
-        (Object::Body(Body::Moon), Object::Body(_)) => (second, first),
-        _ => (first, second),
     }
 }
 

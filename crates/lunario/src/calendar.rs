@@ -83,6 +83,15 @@ pub fn events(year: &Year) -> Vec<Event> {
     events
 }
 
+/// The order to name a pair in: a planet before the Moon, and the Moon before a
+/// star.
+pub(crate) fn subject_first(first: Object, second: Object) -> (Object, Object) {
+    match (first, second) {
+        (Object::Body(Body::Moon), Object::Body(_)) => (second, first),
+        _ => (first, second),
+    }
+}
+
 fn sun_events(year: &Year) -> Vec<Event> {
     let seasons = sun::seasons(year);
     let (perihelion, aphelion) = (sun::perihelion(year), sun::aphelion(year));
