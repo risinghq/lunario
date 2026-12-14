@@ -1,133 +1,150 @@
 <script lang="ts">
+  import { canDownload, download, reveal } from "./actions";
   import { calendar } from "./calendar.svelte";
-  import { categoryOf, isDateOnly, type Event } from "./events";
+  import { categories, categoryOf, isDateOnly, type Event } from "./events";
   import { dayIn, monthName, time, weekday } from "./format";
   import Glyph from "./Glyph.svelte";
-  import { calendarFile } from "./ics";
   import { hours } from "./text";
 
-  let list: HTMLElement;
+  let tabs = $state<HTMLElement>();
 
   const zone = $derived(calendar.place?.zone ?? "UTC");
   const { text } = $derived(calendar);
 
+  function monthOf(event: Event) {
+    const { year, month } = dayIn(event.at, zone);
+    return { key: `${year}-${month}`, year, month };
+  }
+
   const months = $derived.by(() => {
-    const groups: { key: string; name: string; events: Event[] }[] = [];
+    const groups: {
+      key: string;
+      name: string;
+      short: string;
+      events: Event[];
+    }[] = [];
     for (const event of calendar.shown) {
-      const { year, month } = dayIn(event.at, zone);
-      const key = `${year}-${month}`;
+      const { key, year, month } = monthOf(event);
       if (groups.at(-1)?.key !== key) {
-        const name = monthName(month, calendar.lang);
         // A year begins and ends at Greenwich.
-        const isOther = year !== calendar.year;
-        groups.push({ key, name: isOther ? `${name} ${year}` : name, events: [] });
+        const suffix = year === calendar.year ? "" : ` ${year}`;
+        groups.push({
+          key,
+          name: monthName(month, calendar.lang) + suffix,
+          short: monthName(month, calendar.lang, "short") + suffix,
+          events: [],
+        });
       }
       groups.at(-1)!.events.push(event);
     }
     return groups;
   });
 
+  // Follows the selected event until the reader opens another month.
+  const selectedKey = $derived(
+    calendar.selected && monthOf(calendar.selected).key,
+  );
+  let opened = $derived(selectedKey);
+  const current = $derived(
+    months.find(({ key }) => key === opened) ?? months[0],
+  );
+
   function seen(event: Event): string {
     const { place, lang } = calendar;
     const sighting = calendar.sighting(event);
     // The line is there before the answer, so the list does not jump.
-    if (sighting === undefined || !place) return "\u00a0";
+    if (sighting === undefined || !place) return " ";
     if (sighting === null) return text.unseen;
     return text.seen(hours(event, sighting, place, lang));
   }
 
-  function download() {
-    const { place, lang, year } = calendar;
-    if (!place) return;
-    const entries = calendar.shown.map((event) => ({
-      event,
-      sighting: isDateOnly(event) ? null : (calendar.sighting(event) ?? null),
-    }));
-    const file = new Blob([calendarFile(entries, place, lang)], {
-      type: "text/calendar",
-    });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(file);
-    link.download = `lunario-${year}.ics`;
-    link.click();
-    URL.revokeObjectURL(link.href);
-  }
-
-  // Only the list scrolls: the page stays where the reader left it.
+  // Only the month strip scrolls: the page stays where the reader left it.
   $effect(() => {
-    const id = calendar.selected?.id;
-    void months;
-    void calendar.status;
-    const row = id && document.getElementById(id);
-    if (!row) return;
-    const [box, around] = [
-      row.getBoundingClientRect(),
-      list.getBoundingClientRect(),
+    void current;
+    const pressed = tabs?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!tabs || !pressed) return;
+    const [button, strip] = [
+      pressed.getBoundingClientRect(),
+      tabs.getBoundingClientRect(),
     ];
-    if (box.top > around.top + box.height && box.bottom < around.bottom) return;
-    list.scrollTop += box.top - around.top - around.height / 3;
+    tabs.scrollLeft +=
+      button.left + button.width / 2 - strip.left - strip.width / 2;
   });
 </script>
 
-<section class="events">
-  <div class="events-head">
-    <p role="status">
-      {#if calendar.status === "failed"}
-        {text.failed}
-      {:else if calendar.events.length}
-        {text.count(calendar.shown.length)}
-      {:else if calendar.status === "loading"}
-        {text.loading}
-      {:else}
-        {text.computing}
-      {/if}
-    </p>
-    <button
-      data-slot="button"
-      disabled={calendar.status !== "ready" || !calendar.shown.length}
-      title={text.downloadNote}
-      onclick={download}
-    >
-      {text.download}
-    </button>
+<section class="events" id="dates">
+  <div class="section-head">
+    <h2>{text.eventsTitle(calendar.year)}</h2>
+    <p>{text.eventsLead(calendar.place?.name[calendar.lang] ?? "…")}</p>
   </div>
 
-  <div class="list" bind:this={list}>
+  <div class="frame">
+    <div class="filters">
+      <div class="chips" role="group" aria-label={text.filter}>
+        {#each categories as category (category)}
+          <button
+            class="chip"
+            aria-pressed={!calendar.hidden.has(category)}
+            onclick={() => calendar.toggle(category)}
+          >
+            <Glyph {category} />
+            {text.categories[category]}
+          </button>
+        {/each}
+      </div>
+      <label class="only">
+        <input type="checkbox" bind:checked={calendar.onlySeen} />
+        {text.onlySeen(calendar.place?.name[calendar.lang] ?? "…")}
+      </label>
+    </div>
+
+    <div class="tabbar months" role="group" bind:this={tabs}>
+      {#each months as { key, name, short } (key)}
+        <button
+          aria-pressed={key === current?.key}
+          aria-label={name}
+          onclick={() => (opened = key)}>{short}</button
+        >
+      {/each}
+    </div>
+
     {#if calendar.status === "failed"}
       <div class="message">
         <p>{text.failedHint}</p>
-        <button
-          data-slot="button"
-          data-variant="primary"
-          onclick={() => location.reload()}>{text.retry}</button
+        <button class="primary" onclick={() => location.reload()}
+          >{text.retry}</button
         >
       </div>
     {:else if !calendar.events.length}
       <div class="message">
+        <p role="status">
+          {calendar.status === "loading" ? text.loading : text.computing}
+        </p>
         <progress
           aria-label={text.loading}
           value={calendar.status === "loading" ? calendar.progress : undefined}
         ></progress>
       </div>
-    {:else if !calendar.shown.length}
+    {:else if !current}
       <div class="message">
         <p>{text.noEvents}</p>
-        <button data-slot="button" onclick={() => calendar.showAll()}
+        <button class="soft" onclick={() => calendar.showAll()}
           >{text.showAll}</button
         >
       </div>
-    {/if}
-
-    {#each months as { key, name, events } (key)}
-      <h2>{name}</h2>
+    {:else}
+      <h3 class="month-title">{current.name}</h3>
       <ul class="rows">
-        {#each events as event (event.id)}
+        {#each current.events as event (event.id)}
           <li>
             <button
               id={event.id}
               class="row"
               aria-current={event === calendar.selected || undefined}
-              onclick={() => calendar.select(event)}
+              onclick={() => {
+                calendar.select(event);
+                reveal();
+              }}
             >
               <span class="row-day">
                 <b>{dayIn(event.at, zone).day}</b>
@@ -145,6 +162,18 @@
           </li>
         {/each}
       </ul>
-    {/each}
+    {/if}
+
+    <div class="events-foot">
+      <p role="status">
+        {#if calendar.events.length}{text.count(calendar.shown.length)}{/if}
+      </p>
+      <button
+        class="soft"
+        disabled={!canDownload()}
+        title={text.downloadNote}
+        onclick={download}>{text.download}</button
+      >
+    </div>
   </div>
 </section>

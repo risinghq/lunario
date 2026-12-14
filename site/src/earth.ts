@@ -90,8 +90,8 @@ const fragmentShader = /* glsl */ `
     float width = fwidth(margin);
     float inside = smoothstep(-width, width, margin);
     float edge = 1.0 - smoothstep(width, 2.0 * width, abs(margin));
-    float hatch = step(fract((gl_FragCoord.x + gl_FragCoord.y) / 8.0), 0.25);
-    return mix(mix(color, seen, inside * (0.1 + 0.55 * hatch)), seen, edge);
+    float dots = step(length(mod(gl_FragCoord.xy, 7.0) - 3.5), 1.5);
+    return mix(mix(color, seen, inside * (0.1 + 0.45 * dots)), seen, edge);
   }
 
   vec3 eclipse(vec3 color) {

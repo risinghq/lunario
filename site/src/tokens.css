@@ -1,66 +1,67 @@
-/* The page is a printed almanac: one paper, black ink, and the red that
-   almanacs set their notable days in. These override the shared theme. */
+/* Cool grey paper, near-black ink and one blue, after vessa.design. These
+   override the shared theme. */
 :root {
-  --accent-hue: 32;
-  --tint: 1;
-  --hue: 255;
+  --paper: light-dark(#eef0f3, #101216);
+  --ink: light-dark(#101216, #eef0f3);
+  --blue: light-dark(#1f2de6, #8b95ff);
 
-  --paper: light-dark(oklch(0.977 0.004 230), oklch(0.205 0.045 258));
-  --ink: light-dark(oklch(0.23 0.035 262), oklch(0.93 0.014 90));
-  --rubric: light-dark(oklch(0.52 0.19 30), oklch(0.75 0.145 42));
-
-  --surface: var(--paper);
+  --surface: light-dark(#f5f6f8, #15181d);
   --surface-sunken: var(--paper);
-  --surface-raised: var(--paper);
-  --surface-hover: color-mix(in oklab, var(--ink) 6%, var(--paper));
-  --surface-active: color-mix(in oklab, var(--ink) 11%, var(--paper));
-  --selected-bg: color-mix(in oklab, var(--rubric) 10%, var(--paper));
+  --surface-raised: light-dark(#fcfdfe, #1f232b);
+  --surface-hover: color-mix(in oklab, var(--ink) 5%, var(--surface));
+  --surface-active: color-mix(in oklab, var(--ink) 10%, var(--surface));
+  --selected-bg: color-mix(in oklab, var(--blue) 10%, var(--surface));
   --fg: var(--ink);
-  --fg-muted: color-mix(in oklab, var(--ink) 76%, var(--paper));
-  --fg-subtle: color-mix(in oklab, var(--ink) 64%, var(--paper));
-  --border: color-mix(in oklab, var(--ink) 20%, var(--paper));
-  --border-strong: color-mix(in oklab, var(--ink) 55%, var(--paper));
-  --accent: var(--rubric);
-  --accent-fill: var(--rubric);
-  --focus: var(--rubric);
+  --fg-muted: light-dark(#3f434b, #c3c7d0);
+  --fg-subtle: light-dark(#5c636e, #979daa);
+  --border: light-dark(#d3d7de, #2c313a);
+  --border-strong: light-dark(#b2b8c2, #454c59);
+  --dash-color: light-dark(#a2a3a5, #4a515e);
+  --accent: var(--blue);
+  --accent-fill: light-dark(#1f2de6, #3a46e8);
+  --on-accent: #fff;
+  --focus: var(--blue);
 
-  --font-sans: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Switzer", ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-sans);
   --font-display: var(--font-sans);
-  --font-mono: "Geist Mono Variable", ui-monospace, Menlo, monospace;
 
   --text-xs: 0.75rem;
-  --text-sm: 0.9375rem;
-  --text-base: 1.0625rem;
-  --text-lg: 1.25rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-lg: 1rem;
   --text-xl: 1.5rem;
   --text-2xl: 1.875rem;
 
-  /* Printed things have square corners. */
-  --radius-scale: 0;
-
-  --panel-width: 26rem;
+  --radius: 8px;
+  --control: 2.5rem;
   --glyph: 1rem;
-  --control-shadow: none;
+  --page: min(78rem, 100vw - 2rem);
+  --ease: cubic-bezier(0.3, 0.9, 0.1, 1);
+  --dash-h: repeating-linear-gradient(
+    90deg,
+    var(--dash-color) 0 9px,
+    transparent 9px 15px
+  );
 
-  /* The globe, drawn in the same ink */
-  --ocean: light-dark(oklch(0.955 0.01 230), oklch(0.25 0.05 256));
-  --land: light-dark(oklch(0.875 0.02 235), oklch(0.37 0.052 254));
-  --map-line: var(--ink);
-  --night: light-dark(oklch(0.5 0.045 262), oklch(0.12 0.03 262));
-  --seen: var(--rubric);
-  --umbra: oklch(0.15 0.02 262);
+  /* The globe */
+  --ocean: light-dark(#f5f6f8, #171b22);
+  --land: light-dark(#d3d7de, #353c49);
+  --map-line: light-dark(#626873, #8a91a0);
+  --night: light-dark(#4b5163, #05070a);
+  --seen: var(--blue);
+  --umbra: #101216;
 
   /* The objects */
-  --sun: light-dark(oklch(0.76 0.16 75), oklch(0.86 0.15 85));
-  --moon: light-dark(oklch(0.66 0.015 260), oklch(0.88 0.01 260));
+  --sun: light-dark(oklch(0.74 0.16 75), oklch(0.86 0.15 85));
+  --moon: light-dark(oklch(0.62 0.015 260), oklch(0.88 0.01 260));
   --earth: light-dark(oklch(0.55 0.13 245), oklch(0.7 0.12 240));
   --mercury: light-dark(oklch(0.56 0.02 60), oklch(0.74 0.02 60));
-  --venus: light-dark(oklch(0.68 0.1 85), oklch(0.87 0.08 90));
+  --venus: light-dark(oklch(0.66 0.1 85), oklch(0.87 0.08 90));
   --mars: light-dark(oklch(0.56 0.16 35), oklch(0.69 0.15 38));
-  --jupiter: light-dark(oklch(0.62 0.08 60), oklch(0.79 0.07 65));
-  --saturn: light-dark(oklch(0.66 0.09 90), oklch(0.84 0.08 95));
-  --uranus: light-dark(oklch(0.62 0.08 205), oklch(0.82 0.07 205));
+  --jupiter: light-dark(oklch(0.6 0.08 60), oklch(0.79 0.07 65));
+  --saturn: light-dark(oklch(0.64 0.09 90), oklch(0.84 0.08 95));
+  --uranus: light-dark(oklch(0.6 0.08 205), oklch(0.82 0.07 205));
   --neptune: light-dark(oklch(0.5 0.14 260), oklch(0.69 0.12 260));
   --star: light-dark(oklch(0.5 0.08 265), oklch(0.9 0.04 265));
 }

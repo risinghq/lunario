@@ -83,6 +83,14 @@ class Calendar {
     ];
   });
 
+  /** The first event still to come that the place sees. */
+  readonly upcoming = $derived.by(() => {
+    const from = this.#beginning();
+    return this.shown.find(
+      (event) => event.at >= from && this.sighting(event),
+    );
+  });
+
   #worker: Worker | undefined;
   #request = 0;
   #wanted = linked.get("event");
@@ -119,6 +127,17 @@ class Calendar {
   select(event: Event) {
     this.selected = event;
     this.#moved = undefined;
+  }
+
+  /** The shown event before or after the selected one. */
+  neighbour(turn: 1 | -1): Event | undefined {
+    const at = this.selected ? this.shown.indexOf(this.selected) : -1;
+    return at < 0 ? undefined : this.shown[at + turn];
+  }
+
+  step(turn: 1 | -1) {
+    const event = this.neighbour(turn);
+    if (event) this.select(event);
   }
 
   moveTo(instant: number | undefined) {

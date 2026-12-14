@@ -44,6 +44,42 @@ export const objectNames: Record<Lang, Record<string, string>> = {
 
 const es = {
   title: "Calendario astronómico",
+  tagline: "El cielo de tu ciudad, fecha por fecha.",
+  nav: { explore: "Explorar", dates: "Fechas", questions: "Preguntas" },
+  add: "Agregar a tu calendario",
+  heroTitle: (place?: string) =>
+    place
+      ? `El cielo de ${place}, fecha por fecha.`
+      : "Tu cielo, fecha por fecha.",
+  heroSub: (year: number) =>
+    `Eclipses, lluvias de meteoros, lunas y planetas de ${year}. Elige tu ciudad y mira cuándo salir y hacia dónde mirar.`,
+  next: "Lo que sigue",
+  eventsTitle: (year: number) => `Todo lo que pasa en ${year}`,
+  eventsLead: (place: string) =>
+    `Toca una fecha para verla en el dibujo. Las horas son las de ${place}.`,
+  previousEvent: "Evento anterior",
+  nextEvent: "Evento siguiente",
+  questionsTitle: "Preguntas",
+  questions: [
+    [
+      "¿Qué tan exacto es?",
+      "Comparado con el Calendario Astronómico 2026 impreso, las estaciones y las fases de la Luna coinciden dentro de un minuto, y el máximo de los eclipses dentro de 3 segundos.",
+    ],
+    [
+      "¿De dónde salen los números?",
+      "Las posiciones vienen de DE440, la efeméride del JPL de la NASA. Tu navegador calcula cada fecha cuando abres la página. Ningún servidor guarda una lista.",
+    ],
+    [
+      "¿Por qué cambian las horas entre ciudades?",
+      "Un evento ocurre en un solo instante, pero cada ciudad tiene su horario y su horizonte. La hora que ves es cuando conviene mirar desde la tuya.",
+    ],
+    [
+      "¿Puedo ponerlo en mi calendario?",
+      "Sí. Descarga el archivo .ics e impórtalo en Google Calendar, Apple o Outlook. Incluye los eventos que tengas filtrados en la lista.",
+    ],
+  ] as [string, string][],
+  methodLink: "Cómo se calcula",
+  closeTitle: "Que no se te pase el próximo.",
   otherLanguage: "English",
   place: "Lugar",
   searchPlace: "Busca una ciudad",
@@ -104,7 +140,6 @@ const es = {
     planets: "Planetas",
     sun: "Sol y estaciones",
   } satisfies Record<Category, string>,
-  credits: "Método y datos",
   method: "Calculado con la efeméride DE440 del JPL, según el método de",
   eclipseCredit:
     "Eclipse Predictions by Fred Espenak (NASA's GSFC). Lluvias de meteoros: International Meteor Organization.",
@@ -114,6 +149,40 @@ const es = {
 
 const en: typeof es = {
   title: "Astronomical calendar",
+  tagline: "The sky over your city, date by date.",
+  nav: { explore: "Explore", dates: "All dates", questions: "Questions" },
+  add: "Add to calendar",
+  heroTitle: (place) =>
+    place ? `The sky over ${place}, date by date.` : "Your sky, date by date.",
+  heroSub: (year) =>
+    `Eclipses, meteor showers, moons and planets in ${year}. Pick your city and see when to go out, and where to look.`,
+  next: "Next",
+  eventsTitle: (year) => `Everything in ${year}`,
+  eventsLead: (place) =>
+    `Tap a date to see it in the drawing. Times are local to ${place}.`,
+  previousEvent: "Previous event",
+  nextEvent: "Next event",
+  questionsTitle: "Questions",
+  questions: [
+    [
+      "How exact is it?",
+      "Against the printed Calendario Astronómico 2026, seasons and Moon phases agree within a minute, and eclipse maxima within 3 seconds.",
+    ],
+    [
+      "Where do the numbers come from?",
+      "Positions come from DE440, the NASA JPL ephemeris. Your browser computes every date when you open the page. No server keeps a list.",
+    ],
+    [
+      "Why do times change from city to city?",
+      "An event happens at one instant, but each city has its own clock and horizon. The time you see is when to look from yours.",
+    ],
+    [
+      "Can I put it in my calendar?",
+      "Yes. Download the .ics file and import it into Google Calendar, Apple or Outlook. It holds the events your list is showing.",
+    ],
+  ],
+  methodLink: "How it is computed",
+  closeTitle: "Don't miss the next one.",
   otherLanguage: "Español",
   place: "Place",
   searchPlace: "Search for a city",
@@ -173,7 +242,6 @@ const en: typeof es = {
     planets: "Planets",
     sun: "Sun and seasons",
   },
-  credits: "Method and data",
   method: "Computed with the JPL ephemeris DE440, after the method of",
   eclipseCredit:
     "Eclipse Predictions by Fred Espenak (NASA's GSFC). Meteor showers: International Meteor Organization.",
