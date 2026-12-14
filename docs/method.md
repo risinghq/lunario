@@ -1,8 +1,8 @@
 # Method
 
 Events are geocentric: they are what an observer at the centre of the Earth
-sees. Zenith and nadir passages belong to a place, and eclipses, occultations
-and meteor showers also have the hours a place sees them.
+sees. Zenith and nadir passages belong to a place. [Sightings](#sightings) tell
+when a place can watch each of the others.
 
 ## Positions
 
@@ -150,6 +150,23 @@ active days, radiants and rates come from its 2027 Meteor Shower Calendar.
 [meteor_showers.rs](../crates/lunario/tests/meteor_showers.rs) compares the
 peaks with the 2026 and 2027 calendars. Every peak is on the printed day, and
 within 15 minutes of the hour where the calendar prints one.
+
+## Sightings
+
+`Event::seen_from` in [sighting.rs](../crates/lunario/src/sighting.rs) gives the
+hours a place can watch an event, the best moment, and where in the sky to look
+then.
+
+| Event | Hours | Best moment |
+| --- | --- | --- |
+| Eclipse | The part seen from the place. | The deepest moment it sees. |
+| Occultation | From the disappearance to the reappearance. | The first of the two that is visible. |
+| Meteor shower | The night. | The radiant is highest. |
+| Others | The stretch closest to the event with every object more than 5° above the horizon and the Sun's centre more than 6° below it. | The lowest of the objects is highest. |
+
+The last row searches one day to each side of the event. A stretch longer than a
+day, which happens near the poles, is cut to 12 hours on each side. New moons,
+seasons, perihelion, aphelion and conjunctions with the Sun have no sighting.
 
 ## Agreement with the 2026 calendar
 

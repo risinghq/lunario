@@ -59,8 +59,11 @@ for event in calendar::events(&year) {
   Mercury and Venus.
 - The peaks of the nine strongest meteor showers, and the hours a place can watch
   each one.
+- For any place on Earth, the hours it can watch an event and where to look.
 - The apparent position of the Sun, the Moon, the planets and those stars at
   any instant, and the angle between any two of them.
+
+The library names each event in Spanish and in English.
 
 ## More
 
