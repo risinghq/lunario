@@ -2,7 +2,7 @@
 
 const API = "https://www.googleapis.com/calendar/v3/calendars";
 const AT_ONCE = 4;
-const TRIES = 5;
+const TRIES = 6;
 
 export interface Target {
   /** One calendar per key: the browser remembers which. */
@@ -20,11 +20,16 @@ export interface Entry {
 }
 
 class ApiError extends Error {
+  /** Google refuses requests that come too fast, as a 429 or a 403. */
+  readonly limited: boolean;
+
   constructor(
     readonly status: number,
     body: string,
   ) {
     super(`Google Calendar ${status}: ${body}`);
+    this.limited =
+      status === 429 || (status === 403 && /rateLimitExceeded/i.test(body));
   }
 }
 
@@ -45,30 +50,31 @@ async function call(
     });
     if (response.ok) return response.json();
 
-    const text = await response.text();
-    const busy =
-      response.status >= 500 ||
-      response.status === 429 ||
-      (response.status === 403 && /rateLimitExceeded/i.test(text));
-    if (!busy || attempt === TRIES) throw new ApiError(response.status, text);
-    await new Promise((wake) => setTimeout(wake, 500 * 2 ** attempt));
+    const error = new ApiError(response.status, await response.text());
+    const busy = error.limited || error.status >= 500;
+    if (!busy || attempt === TRIES) throw error;
+    // Jitter keeps the parallel requests from coming back together.
+    const wait = 500 * 2 ** attempt * (0.5 + Math.random());
+    await new Promise((wake) => setTimeout(wake, wait));
   }
 }
 
 const gone = (error: unknown) =>
-  error instanceof ApiError && [403, 404, 410].includes(error.status);
+  error instanceof ApiError &&
+  !error.limited &&
+  [403, 404, 410].includes(error.status);
 
 /**
  * The calendar for the target, made on first use. The permission cannot list
  * calendars, so another browser makes its own.
  */
-async function calendarFor(token: string, target: Target): Promise<string> {
+async function calendarFor(token: string, target: Target) {
   const slot = `lunario.calendar.${target.key}`;
   const known = localStorage.getItem(slot);
   if (known) {
     try {
       await call(token, "GET", `${API}/${encodeURIComponent(known)}`);
-      return known;
+      return { id: known, made: false };
     } catch (error) {
       // Deleted by the reader, or made under another account.
       if (!gone(error)) throw error;
@@ -79,7 +85,7 @@ async function calendarFor(token: string, target: Target): Promise<string> {
     timeZone: target.zone,
   });
   localStorage.setItem(slot, id);
-  return id;
+  return { id, made: true };
 }
 
 /** An event id takes the letters a to v and digits, which hex is within. */
@@ -89,7 +95,12 @@ const eventId = (uid: string) =>
   ).join("");
 
 /** Adds an event, or brings the one added before up to date. */
-async function put(token: string, events: string, entry: Entry) {
+async function put(
+  token: string,
+  events: string,
+  entry: Entry,
+  fresh: boolean,
+) {
   const id = eventId(entry.uid);
   const event = {
     id,
@@ -100,11 +111,18 @@ async function put(token: string, events: string, entry: Entry) {
     end: { dateTime: new Date(entry.end).toISOString() },
     transparency: "transparent",
   };
+  const insert = () => call(token, "POST", events, event);
+  const update = () => call(token, "PUT", `${events}/${id}`, event);
+  // The likelier request goes first, since each one counts against the limit.
+  // The status is how Google says the other one was needed.
+  const [likely, other, status] = fresh
+    ? [insert, update, 409]
+    : [update, insert, 404];
   try {
-    await call(token, "POST", events, event);
+    await likely();
   } catch (error) {
-    if (!(error instanceof ApiError && error.status === 409)) throw error;
-    await call(token, "PUT", `${events}/${id}`, event);
+    if (!(error instanceof ApiError && error.status === status)) throw error;
+    await other();
   }
 }
 
@@ -115,14 +133,14 @@ export async function addEntries(
   progress: (done: number) => void,
 ) {
   const calendar = await calendarFor(token, target);
-  const events = `${API}/${encodeURIComponent(calendar)}/events`;
+  const events = `${API}/${encodeURIComponent(calendar.id)}/events`;
   let next = 0;
   let done = 0;
   let failed = false;
   const work = async () => {
     while (!failed && next < entries.length) {
       try {
-        await put(token, events, entries[next++]!);
+        await put(token, events, entries[next++]!, calendar.made);
       } catch (error) {
         failed = true;
         throw error;
