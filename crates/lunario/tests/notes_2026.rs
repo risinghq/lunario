@@ -2,7 +2,8 @@
 //! are in `tests/data`. Its hours follow UT with Terrestrial Time 73.8 s ahead,
 //! rounded to the minute.
 
-use lunario::{AU_KM, Body, Clock, Instant, Object, Star, Year, moon, planets, sun};
+use lunario::eclipses::{self, LunarKind, SolarKind, Span};
+use lunario::{AU_KM, Body, Clock, Instant, Object, Place, Star, Year, moon, planets, sun};
 
 const CLOCK: Clock = Clock::DeltaT(73.8);
 const MINUTE: f64 = 60.0;
@@ -201,6 +202,125 @@ fn supermoons_and_micromoons_match() {
 /// The notes give the Sun's distance from the vertical at the rounded minute.
 /// The library gives it at the transit itself, so the test adds the Sun's
 /// motion in between.
+/// Read `HH:MM:SS` on a day written `MM-DD`.
+fn on_day(day: &str, time: &str) -> Instant {
+    noted(&format!("{day} 00:00")).plus(sexagesimal(time) * 3600.0)
+}
+
+fn assert_span(day: &str, span: Span, [start, end]: [&str; 2]) {
+    for (actual, time) in [(span.start, start), (span.end, end)] {
+        let what = format!("{day} contact {time}");
+        assert_near(&what, actual.0, on_day(day, time).0, 4.0);
+    }
+}
+
+#[test]
+fn the_solar_eclipses_match() {
+    let [february, august] = eclipses::solar(&year())[..] else {
+        panic!("2026 has two solar eclipses");
+    };
+    // The notes print the umbral contacts of August in Terrestrial Time,
+    // 73.8 s later than these.
+    let expected = [
+        (
+            february,
+            SolarKind::Annular,
+            "02-17",
+            ["11:19", "12:11:53"],
+            ["09:56:24", "14:27:39"],
+            [["11:42:48", "12:41:29"], ["11:55:17", "12:29:07"]],
+        ),
+        (
+            august,
+            SolarKind::Total,
+            "08-12",
+            ["17:04", "17:45:53"],
+            ["15:34:11", "19:57:57"],
+            [["16:58:04", "18:34:04"], ["17:02:05", "18:30:08"]],
+        ),
+    ];
+
+    for (eclipse, kind, day, [conjunction, maximum], penumbra, [touching, inside]) in expected {
+        let conjunction = noted(&format!("{day} {conjunction}"));
+        let umbra = eclipse.umbra.unwrap();
+
+        assert_eq!(eclipse.kind, kind);
+        assert_near(day, eclipse.conjunction.0, conjunction.0, MINUTE);
+        assert_near(day, eclipse.maximum.0, on_day(day, maximum).0, 3.0);
+        assert_span(day, eclipse.penumbra.touching, penumbra);
+        assert_eq!(eclipse.penumbra.inside, None);
+        assert_span(day, umbra.touching, touching);
+        assert_span(day, umbra.inside.unwrap(), inside);
+    }
+}
+
+#[test]
+fn the_lunar_eclipses_match() {
+    let [march, august] = eclipses::lunar(&year())[..] else {
+        panic!("2026 has two lunar eclipses");
+    };
+    // The notes print 11:30:40 for the maximum of March, which is not halfway
+    // between their own contacts.
+    let expected = [
+        (
+            march,
+            LunarKind::Total,
+            "03-03",
+            "11:33:38",
+            [1.2396, 0.7018],
+            ["08:43:58", "14:23:19"],
+            ["09:49:37", "13:17:26"],
+            Some(["11:03:54", "12:02:53"]),
+        ),
+        (
+            august,
+            LunarKind::Partial,
+            "08-28",
+            "04:12:52",
+            [1.2152, 0.6874],
+            ["01:23:29", "07:02:00"],
+            ["02:33:21", "05:52:09"],
+            None,
+        ),
+    ];
+
+    for (eclipse, kind, day, maximum, radii, penumbra, touching, inside) in expected {
+        let umbra = eclipse.umbra.unwrap();
+
+        assert_eq!(eclipse.kind, kind);
+        assert_near(day, eclipse.maximum.0, on_day(day, maximum).0, 3.0);
+        assert_near(day, eclipse.penumbra_radius.to_degrees(), radii[0], 0.0005);
+        assert_near(day, eclipse.umbra_radius.to_degrees(), radii[1], 0.0005);
+        assert_span(day, eclipse.penumbra.touching, penumbra);
+        assert_span(day, umbra.touching, touching);
+        assert_eq!(umbra.inside.is_some(), inside.is_some());
+        if let (Some(span), Some(inside)) = (umbra.inside, inside) {
+            assert_span(day, span, inside);
+        }
+    }
+}
+
+#[test]
+fn peru_sees_only_the_lunar_eclipses() {
+    let lima = Place {
+        latitude: sexagesimal("-12:02:00").to_radians(),
+        longitude: sexagesimal("-77:01:00").to_radians(),
+    };
+    let solar = eclipses::solar(&year());
+    let lunar = eclipses::lunar(&year());
+
+    assert!(
+        solar
+            .iter()
+            .all(|eclipse| !eclipse.visible_from(lima, CLOCK))
+    );
+    assert!(
+        lunar
+            .iter()
+            .all(|eclipse| eclipse.visible_from(lima, CLOCK))
+    );
+}
+
 #[test]
 fn zenith_and_nadir_passages_match() {
     let cities = include_str!("data/zenith.csv");
@@ -220,7 +340,7 @@ fn zenith_and_nadir_passages_match() {
         else {
             panic!("{row:?} does not have eight fields");
         };
-        let place = sun::Place {
+        let place = Place {
             latitude: sexagesimal(latitude).to_radians(),
             longitude: sexagesimal(longitude).to_radians(),
         };

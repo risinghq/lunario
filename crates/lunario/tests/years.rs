@@ -1,6 +1,6 @@
 //! What holds for any year the calendar covers, and at the edges of that range.
 
-use lunario::{Body, Clock, Instant, Year, YearOutOfRange, moon, planets, sun};
+use lunario::{Body, Clock, Instant, Place, Year, YearOutOfRange, moon, planets, sun};
 
 #[test]
 fn every_covered_year_has_a_full_calendar() {
@@ -126,7 +126,7 @@ fn utc_days_hold_their_leap_seconds() {
 fn the_sun_passes_overhead_only_between_the_tropics() {
     let year = Year::new(2026, Clock::Utc).unwrap();
     let passages = |latitude: f64| {
-        let place = sun::Place {
+        let place = Place {
             latitude: latitude.to_radians(),
             longitude: 0.0,
         };
