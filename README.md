@@ -1,0 +1,45 @@
+# lunario
+
+`lunario` computes a yearly astronomical calendar in Rust, for any year from
+2000 to 2060. It finds the seasons, the Moon's phases, perigees and apogees,
+supermoons, and the days the Sun passes overhead at a place. Positions come
+from JPL's DE440 ephemeris, which is built into the crate, so it needs no
+download and no network.
+
+## Use
+
+Print the seasons and the notable full moons of a year:
+
+```console
+$ cargo run --example year 2027
+2027-03-20 20:25 UTC  March equinox
+2027-06-21 14:11 UTC  June solstice
+2027-09-23 06:02 UTC  September equinox
+2027-12-22 02:42 UTC  December solstice
+2027-01-22 12:17 UTC  Supermoon
+2027-02-20 23:24 UTC  Supermoon
+2027-06-19 00:44 UTC  Micromoon
+2027-07-18 15:45 UTC  Micromoon
+2027-08-17 07:29 UTC  Micromoon
+```
+
+[examples/year.rs](crates/lunario/examples/year.rs) is the whole program.
+
+## What it computes
+
+- The Sun at 0h of each day: right ascension, declination and distance.
+- Equinoxes, solstices, perihelion and aphelion.
+- The days the Sun passes closest to the zenith or nadir of a place.
+- Moon phases, perigees and apogees, with the Moon's distance and apparent
+  diameter.
+- Supermoons and micromoons.
+- The apparent position and distance of the Sun, the Moon and the planets at
+  any instant.
+
+[docs/method.md](docs/method.md) defines each event.
+[docs/development.md](docs/development.md) covers the checks and the ephemeris
+file.
+
+The method follows Vera Cervantes, Fabián Vásquez and Gonzales Quevedo,
+*Revista de Investigación de Física* 29(1), 2026,
+[doi:10.15381/rif.29i1.31971](https://doi.org/10.15381/rif.29i1.31971).
