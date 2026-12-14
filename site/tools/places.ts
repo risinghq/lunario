@@ -1,11 +1,12 @@
-// Writes public/places.tsv from two GeoNames files, unpacked in one folder:
+// Writes public/places.txt from two GeoNames files, unpacked in one folder:
 // https://download.geonames.org/export/dump/cities15000.zip
 // https://download.geonames.org/export/dump/alternateNamesV2.zip
 //
 //   bun run places FOLDER
 //
 // One city a line, the largest first: name, name in Spanish when it differs,
-// country code, latitude, longitude and time zone.
+// country code, latitude, longitude and time zone. Tabs separate them, but the
+// file ends in .txt because Cloudflare does not compress .tsv.
 
 import { createReadStream } from "node:fs";
 import { createInterface } from "node:readline";
@@ -79,5 +80,5 @@ const lines = cities.map((city) => {
   ].join("\t");
 });
 
-await Bun.write("public/places.tsv", lines.join("\n") + "\n");
+await Bun.write("public/places.txt", lines.join("\n") + "\n");
 console.log(`${lines.length} places`);

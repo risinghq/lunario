@@ -10,8 +10,8 @@ export interface Place {
 
 /** Every city, the largest first. */
 export async function loadPlaces(): Promise<Place[]> {
-  const response = await fetch(`${import.meta.env.BASE_URL}places.tsv`);
-  if (!response.ok) throw new Error(`${response.status} places.tsv`);
+  const response = await fetch(`${import.meta.env.BASE_URL}places.txt`);
+  if (!response.ok) throw new Error(`${response.status} places.txt`);
   const text = await response.text();
 
   return text

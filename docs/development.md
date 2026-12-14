@@ -41,7 +41,7 @@ changes the crates or the page also deploys it to
 
 ## Rebuilding the list of places
 
-`site/public/places.tsv` holds the cities a reader can pick. To rebuild it,
+`site/public/places.txt` holds the cities a reader can pick. To rebuild it,
 unpack two [GeoNames](https://www.geonames.org) files,
 [cities15000](https://download.geonames.org/export/dump/cities15000.zip) and
 [alternateNamesV2](https://download.geonames.org/export/dump/alternateNamesV2.zip),
