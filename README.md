@@ -50,8 +50,9 @@ for event in calendar::events(&year) {
 - Supermoons and micromoons.
 - Solar and lunar eclipses: their kind, their maximum, the contacts of the
   shadow, the hours a place sees them, and maps of where they are seen.
-- Conjunctions and closest approaches between the Moon, the planets from Mercury
-  to Saturn, and Aldebaran, Pollux, Regulus, Spica and Antares.
+- Conjunctions between the Moon, the planets from Mercury to Neptune, and
+  Aldebaran, Pollux, Regulus, Spica and Antares.
+- Closest approaches between the Moon and the planets.
 - Conjunctions with the Sun, oppositions, and the greatest elongations of
   Mercury and Venus.
 - The peaks of the nine strongest meteor showers, and the hours a place can watch
