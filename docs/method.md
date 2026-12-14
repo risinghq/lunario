@@ -1,7 +1,8 @@
 # Method
 
-Every event is geocentric: it is what an observer at the centre of the Earth
-sees.
+Events are geocentric: they are what an observer at the centre of the Earth
+sees. Zenith and nadir passages belong to a place, and eclipses, occultations
+and meteor showers also have the hours a place sees them.
 
 ## Positions
 
@@ -111,6 +112,28 @@ NASA's sunrise is about two minutes later than the crate's.
 | Path of the umbra | The ground between the two edges of the umbra, from sunrise to sunset, in one colour where the eclipse is total and another where it is annular. |
 | Moon in the shadow | The Moon at each contact and at the maximum, with north up and east to the left. |
 | Lunar eclipse | The places with the Moon on the horizon at each contact. The middle of the map is the longitude with the Moon overhead at the maximum. |
+
+## Occultations
+
+[occultations.rs](../crates/lunario/src/occultations.rs) finds when the Moon
+hides a planet or a star.
+
+| Term | Definition |
+| --- | --- |
+| Maximum | The line from the object through the Moon passes closest to the Earth's centre. |
+| Span | Some place on the Earth has the object's centre behind the Moon. |
+| Disappearance, reappearance | The Moon's edge crosses the object's centre, as a place sees it. |
+| Visible | The object is higher than 0.567° below the horizon at one of the two, with the Sun's centre more than 0.833° below it. |
+
+The Moon is a smooth ball with a radius of 0.2725076 equatorial radii of the
+Earth. Its mountains and valleys move a real contact by some seconds.
+
+[occultations.rs](../crates/lunario/tests/occultations.rs) compares the results
+with three sources. For Regulus on 29 March 2026, the contacts in 12 British
+cities are within 15 s of the British Astronomical Association's. For Antares in
+2025, the first and last contacts of ten occultations are within 5 minutes of
+in-the-sky.org's. In 2027 the Moon hides Antares at each of its 14 passes, and
+Espenak's almanac lists 13 of those days.
 
 ## Meteor showers
 

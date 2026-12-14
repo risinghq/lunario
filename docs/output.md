@@ -71,6 +71,28 @@ that the city sees. `inside` holds the hours of the total or annular stage. A
 solar eclipse also has `greatest`, the place that sees the most of it. A lunar
 eclipse has `zenith`, the place with the Moon overhead at the maximum.
 
+An occultation has its `object`, and in `span` the hours it lasts over the whole
+Earth. Its `cities` are those with the object above the horizon when it vanishes
+or comes back, by day or by night:
+
+```json
+{
+  "city": "Iquitos",
+  "disappearance": {
+    "utc": "2027-02-28T04:46:27Z",
+    "altitude": 0.239245,
+    "sun_altitude": -77.26937
+  },
+  "reappearance": {
+    "utc": "2027-02-28T05:04:58Z",
+    "altitude": 4.386266,
+    "sun_altitude": -78.194919
+  }
+}
+```
+
+`visible_from_peru` is true when one of them sees it with the Sun down.
+
 Angles are in degrees, right ascension included. The `offset` of a conjunction
 is positive when the second object is north of the first. With the Sun, it is
 positive when the planet is north. [method.md](method.md) defines the events.

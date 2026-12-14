@@ -52,6 +52,8 @@ for event in calendar::events(&year) {
   shadow, the hours a place sees them, and maps of where they are seen.
 - Conjunctions between the Moon, the planets from Mercury to Neptune, and
   Aldebaran, Pollux, Regulus, Spica and Antares.
+- Occultations: when the Moon hides a planet or one of those stars, and when a
+  place sees it vanish and come back.
 - Closest approaches between the Moon and the planets.
 - Conjunctions with the Sun, oppositions, and the greatest elongations of
   Mercury and Venus.
