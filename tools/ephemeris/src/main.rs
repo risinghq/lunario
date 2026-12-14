@@ -2,8 +2,12 @@
 //!
 //! The output starts with the number of series. One header per series follows:
 //! NAIF id (i32), records (u32), coefficients per axis (u32), start (f64,
-//! seconds past J2000) and record length (f64, seconds). The coefficients come
-//! last, in header order: x, y, z for each record. All numbers are little-endian.
+//! seconds past J2000) and record length (f64, seconds), all little-endian.
+//!
+//! The coefficients come last, in header order, as zigzag varints in units
+//! of 10 cm. The rounding moves a body by less than a meter on each axis. The
+//! first term of x in every record comes first, then that of y and z, then the
+//! second term. Numbers of one size stay together, so the file compresses.
 
 use std::error::Error;
 
@@ -25,6 +29,8 @@ const SERIES: [(i32, i32); 10] = [
 ];
 
 const DAY: f64 = 86_400.0;
+/// The calendar gives distances to the meter, so the file keeps 10 cm.
+const UNITS_PER_KM: f64 = 10_000.0;
 /// 1999-07-01 and 2061-07-01, in seconds past J2000. The half year on each side
 /// of 2000-2060 covers searches that look past the calendar year.
 const START: f64 = -184.5 * DAY;
@@ -107,7 +113,21 @@ fn encode(series: &[Series]) -> Vec<u8> {
         bytes.extend(s.interval.to_le_bytes());
     }
     for s in series {
-        bytes.extend(s.coefficients.iter().flat_map(|c| c.to_le_bytes()));
+        let terms = s.coefficients_per_axis;
+        for first in (0..terms).flat_map(|term| [term, terms + term, 2 * terms + term]) {
+            for km in s.coefficients.iter().skip(first).step_by(3 * terms) {
+                push_varint(&mut bytes, (km * UNITS_PER_KM).round() as i64);
+            }
+        }
     }
     bytes
+}
+
+fn push_varint(bytes: &mut Vec<u8>, value: i64) {
+    let mut bits = ((value << 1) ^ (value >> 63)) as u64;
+    while bits > 0x7f {
+        bytes.push(bits as u8 | 0x80);
+        bits >>= 7;
+    }
+    bytes.push(bits as u8);
 }

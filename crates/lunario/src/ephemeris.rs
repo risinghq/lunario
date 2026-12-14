@@ -7,9 +7,10 @@ use crate::time::Instant;
 use crate::vector::{Vector, add, scale};
 
 static DATA: &[u8] = include_bytes!("../data/de440.bin");
-static SERIES: LazyLock<Vec<Series>> = LazyLock::new(read_headers);
+static SERIES: LazyLock<Vec<Series>> = LazyLock::new(read);
 
 const HEADER_BYTES: usize = 28;
+const UNITS_PER_KM: f64 = 10_000.0;
 /// DE440's ratio of the Earth's mass to the Moon's.
 const EARTH_MOON_MASS_RATIO: f64 = 81.300_568_221_497_22;
 
@@ -38,10 +39,12 @@ pub struct State {
 
 struct Series {
     records: usize,
+    /// Per axis.
     coefficients: usize,
     start: f64,
     interval: f64,
-    data: &'static [u8],
+    /// In km: x, y and z for each record.
+    data: Vec<f64>,
 }
 
 /// Position of the Earth from the barycentre of the Solar System.
@@ -71,10 +74,9 @@ pub fn state(target: Target, t: Instant) -> State {
 
     let record = elapsed as usize;
     let x = 2.0 * (elapsed - record as f64) - 1.0;
-    let axis_bytes = series.coefficients * 8;
     let axes: [(f64, f64); 3] = std::array::from_fn(|axis| {
-        let offset = (record * 3 + axis) * axis_bytes;
-        chebyshev(&series.data[offset..offset + axis_bytes], x)
+        let offset = (record * 3 + axis) * series.coefficients;
+        chebyshev(&series.data[offset..offset + series.coefficients], x)
     });
 
     State {
@@ -83,15 +85,13 @@ pub fn state(target: Target, t: Instant) -> State {
     }
 }
 
-/// Value and derivative at `x` of a Chebyshev series of little-endian doubles.
-fn chebyshev(coefficients: &[u8], x: f64) -> (f64, f64) {
+/// Value and derivative at `x` of a Chebyshev series.
+fn chebyshev(coefficients: &[f64], x: f64) -> (f64, f64) {
     let (mut t, mut t_next) = (1.0, x);
     let (mut slope, mut slope_next) = (0.0, 1.0);
     let (mut value, mut derivative) = (0.0, 0.0);
 
-    let (coefficients, _) = coefficients.as_chunks();
-    for &bytes in coefficients {
-        let c = f64::from_le_bytes(bytes);
+    for c in coefficients {
         value += c * t;
         derivative += c * slope;
         (slope, slope_next) = (slope_next, 2.0 * t_next + 2.0 * x * slope_next - slope);
@@ -101,9 +101,9 @@ fn chebyshev(coefficients: &[u8], x: f64) -> (f64, f64) {
     (value, derivative)
 }
 
-fn read_headers() -> Vec<Series> {
+fn read() -> Vec<Series> {
     let count = read_u32(&DATA[..4]);
-    let (headers, mut data) = DATA[4..].split_at(count * HEADER_BYTES);
+    let (headers, mut body) = DATA[4..].split_at(count * HEADER_BYTES);
 
     let (headers, _) = headers.as_chunks::<HEADER_BYTES>();
 
@@ -112,18 +112,46 @@ fn read_headers() -> Vec<Series> {
         .map(|header| {
             let records = read_u32(&header[4..8]);
             let coefficients = read_u32(&header[8..12]);
-            let (own, rest) = data.split_at(records * coefficients * 3 * 8);
-            data = rest;
 
             Series {
                 records,
                 coefficients,
                 start: read_f64(&header[12..20]),
                 interval: read_f64(&header[20..28]),
-                data: own,
+                data: read_coefficients(&mut body, records, coefficients),
             }
         })
         .collect()
+}
+
+/// The file groups by term, then axis. The result groups by record.
+fn read_coefficients(body: &mut &[u8], records: usize, coefficients: usize) -> Vec<f64> {
+    let mut data = vec![0.0; records * 3 * coefficients];
+    for term in 0..coefficients {
+        for axis in 0..3 {
+            for record in 0..records {
+                let units = read_varint(body) as f64;
+                data[(record * 3 + axis) * coefficients + term] = units / UNITS_PER_KM;
+            }
+        }
+    }
+    data
+}
+
+/// A zigzag integer, seven bits a byte, the lowest first.
+fn read_varint(body: &mut &[u8]) -> i64 {
+    let mut bits = 0_u64;
+    let mut shift = 0;
+    loop {
+        let byte = body
+            .split_off_first()
+            .expect("the file ends after a number");
+        bits |= u64::from(byte & 0x7f) << shift;
+        shift += 7;
+        if byte & 0x80 == 0 {
+            return (bits >> 1) as i64 ^ -((bits & 1) as i64);
+        }
+    }
 }
 
 fn read_u32(bytes: &[u8]) -> usize {

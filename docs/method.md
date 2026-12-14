@@ -19,9 +19,10 @@ and parallax.
 Distances join the two centres at one instant, without light time.
 
 The ephemeris file is an extract that this project made from JPL's DE440. It
-keeps JPL's coefficients for the bodies and years the calendar needs, in a format
-of its own. [development.md](development.md) tells how to rebuild it. The Earth
-follows from the Earth-Moon barycentre and the Moon.
+keeps JPL's coefficients for the bodies and years the calendar needs, rounded to
+10 cm. The rounding moves a body by less than a meter on each axis.
+[development.md](development.md) tells how to rebuild the file. The Earth follows
+from the Earth-Moon barycentre and the Moon.
 
 ## Time
 
