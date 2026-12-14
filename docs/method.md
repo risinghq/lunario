@@ -48,6 +48,38 @@ hours:
 
 The Moon's apparent diameter uses a radius of 1737.4 km.
 
+## Eclipses
+
+[eclipses.rs](../crates/lunario/src/eclipses.rs) finds them.
+
+| Term | Definition |
+| --- | --- |
+| Maximum, solar | The axis of the Moon's shadow passes closest to the Earth's centre. |
+| Maximum, lunar | The Moon's centre passes closest to the axis of the Earth's shadow. |
+| Gamma | The distance from the axis to the Earth's centre at a solar maximum, in equatorial radii of the Earth. North is positive. |
+| Contacts | The penumbra or the umbra first and last touches its target, and first and last lies inside it. |
+| Hybrid | The umbra reaches the ground at the maximum, but not at an end of its path. |
+| Visible from a place | The eclipsed body is above the horizon at some moment of the eclipse. For the Sun, the Moon must also cover part of it there. For the Moon, the umbra counts, or the penumbra when the Moon misses the umbra. |
+
+| Radius | Value |
+| --- | --- |
+| Sun | 696 000 km |
+| Moon, for the penumbra | 0.2725076 equatorial radii of the Earth |
+| Moon, for the umbra | 0.272281 equatorial radii of the Earth |
+| Earth | WGS 84 ellipsoid |
+
+Air darkens the edge of the Earth's shadow. The crate raises the edge by 87 km,
+which Herald and Sinnott measured from crater timings ("Analysis of Lunar Crater
+Timings, 1842–2011", *Journal of the British Astronomical Association*, 2014).
+The shadow is as flattened as the Earth. The crate reports its radii along the
+equator and measures contacts and magnitudes towards the Moon.
+
+[eclipse_catalogue.rs](../crates/lunario/tests/eclipse_catalogue.rs) compares
+all 270 eclipses from 2001 to 2060 with NASA's Five Millennium Catalogs. Every
+kind matches, and every maximum is within 5 seconds. Gamma is within 0.0005. The
+catalogue takes a round Earth and a lower layer of air, which changes the lunar
+magnitudes by a known amount. After that correction they are within 0.002.
+
 ## Agreement with the 2026 calendar
 
 [notes_2026.rs](../crates/lunario/tests/notes_2026.rs) compares the results with
@@ -64,10 +96,17 @@ the printed *Calendario Astronómico 2026*, which uses `Clock::DeltaT(73.8)`.
 | Conjunctions, oppositions | 1 minute, 0.1 s of right ascension |
 | Closest approaches, greatest elongations | 2 minutes |
 | Angle between two objects | 0.01° |
+| Eclipse maxima | 3 s |
+| Eclipse contacts | 4 s |
+| Radii of the Earth's shadow | 0.0005° |
 
 The printed calendar has wrong or missing rows among its conjunctions and
 closest approaches. The test lists each one with its corrected value, which an
 independent calculation with Skyfield confirms.
+
+It also prints the maximum of the March 3 eclipse 3 minutes early, and the
+umbral contacts of the August 12 eclipse in Terrestrial Time. The test corrects
+both.
 
 The printed calendar gives the angle from the zenith at the rounded minute. The
 crate gives it at the transit, so its angles are smaller, by up to 6′.
