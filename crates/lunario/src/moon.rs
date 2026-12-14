@@ -51,6 +51,9 @@ pub struct NotableFullMoon {
     /// How far the Moon is along the way from the opposite apsis to the near
     /// one, from 0.9 to about 1.
     pub fraction: f64,
+    /// Whether it is the nearest supermoon of the year, or the farthest
+    /// micromoon.
+    pub extreme: bool,
 }
 
 /// Angle the Moon's disc spans from the centre of the Earth, in radians.
@@ -101,11 +104,31 @@ pub fn notable_full_moons(year: &Year) -> Vec<NotableFullMoon> {
         year.end().plus(APSIS_MARGIN),
     );
 
-    phases(year)
+    let mut notable: Vec<NotableFullMoon> = phases(year)
         .into_iter()
         .filter(|event| event.phase == Phase::Full)
         .filter_map(|full_moon| classify(full_moon, &apsides))
-        .collect()
+        .collect();
+
+    let by_distance = |a: &&mut NotableFullMoon, b: &&mut NotableFullMoon| {
+        a.full_moon.distance_km.total_cmp(&b.full_moon.distance_km)
+    };
+    let of_kind = |kind| move |moon: &&mut NotableFullMoon| moon.near == kind;
+    if let Some(nearest) = notable
+        .iter_mut()
+        .filter(of_kind(ApsisKind::Perigee))
+        .min_by(by_distance)
+    {
+        nearest.extreme = true;
+    }
+    if let Some(farthest) = notable
+        .iter_mut()
+        .filter(of_kind(ApsisKind::Apogee))
+        .max_by(by_distance)
+    {
+        farthest.extreme = true;
+    }
+    notable
 }
 
 fn classify(full_moon: PhaseEvent, apsides: &[Apsis]) -> Option<NotableFullMoon> {
@@ -123,6 +146,7 @@ fn classify(full_moon: PhaseEvent, apsides: &[Apsis]) -> Option<NotableFullMoon>
         full_moon,
         near,
         fraction,
+        extreme: false,
     })
 }
 
