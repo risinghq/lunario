@@ -17,9 +17,29 @@ fn file(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(name)
 }
 
-/// The command is slow in a debug build, so one run writes every format.
+/// 2022 has no micromoons, so its PDF has a section without a table.
 #[test]
-fn one_run_writes_the_same_events_to_each_format() {
+fn a_year_alone_writes_its_pdf_to_the_current_folder() {
+    let folder = file("pdf");
+    fs::create_dir_all(&folder).unwrap();
+    let path = folder.join("lunario-2022.pdf");
+    let _ = fs::remove_file(&path);
+
+    let run = Command::new(env!("CARGO_BIN_EXE_lunario"))
+        .arg("2022")
+        .current_dir(&folder)
+        .output()
+        .unwrap();
+    assert!(run.status.success(), "{run:?}");
+
+    let pdf = fs::read(path).unwrap();
+    assert!(pdf.starts_with(b"%PDF-"));
+    assert!(String::from_utf8_lossy(&pdf).contains("Calendario Astronómico 2022"));
+}
+
+/// The command is slow in a debug build, so one run writes every data format.
+#[test]
+fn one_run_writes_the_same_events_to_each_data_format() {
     let [json, csv, ics] = ["2027.json", "2027.csv", "2027.ics"].map(file);
     let run = lunario(&[
         "2027",
