@@ -31,7 +31,7 @@
   const tabId = (view: View) => `tab-${view}`;
 </script>
 
-<section class="explorer frame" id="explore" data-view={calendar.view}>
+<section class="explorer frame" data-view={calendar.view}>
   <!-- svelte-ignore a11y_interactive_supports_focus -->
   <div class="tabbar" role="tablist" aria-label={text.views} onkeydown={steer}>
     {#each views as view (view)}
