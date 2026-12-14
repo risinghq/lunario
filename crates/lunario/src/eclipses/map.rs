@@ -1,6 +1,8 @@
 //! What a map of an eclipse is drawn from: where each place stands in it, the
 //! path of the umbra, and the Moon against the Earth's shadow.
 
+use std::f64::consts::PI;
+
 use super::ground::Discs;
 use super::{EarthShadow, LunarEclipse, ShadowAxis, SolarEclipse};
 use crate::observer::{
@@ -11,7 +13,7 @@ use crate::time::{Clock, HOUR, Instant, Span};
 use crate::vector::{Vector, add, cross, dot, length, scale, subtract, turn, unit};
 
 const STEP: f64 = 120.0;
-const PATH_STEP: f64 = 60.0;
+const PATH_POINTS: u32 = 180;
 
 /// The Sun and the Moon from the first contact of a solar eclipse to the last,
 /// ready to be looked at from many places.
@@ -40,13 +42,18 @@ pub struct Standing {
     pub seen: f64,
 }
 
-/// The umbra on the ground at one instant.
+/// The path of the umbra over the ground, from sunrise to sunset. A line is empty
+/// when it misses the Earth at the maximum.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Path {
+    pub middle: Vec<PathPoint>,
+    /// The left and the right edge, looking the way the umbra moves.
+    pub edges: [Vec<PathPoint>; 2],
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PathPoint {
-    pub instant: Instant,
-    pub centre: Place,
-    /// The two edges of the path, unless one of them misses the Earth.
-    pub edges: Option<[Place; 2]>,
+    pub place: Place,
     /// Whether the eclipse is total here, and not annular.
     pub total: bool,
 }
@@ -87,15 +94,36 @@ impl SolarEclipse {
         Footprint { steps }
     }
 
-    /// Where the axis of the shadow meets the ground, minute by minute. It is
-    /// empty when the axis misses the Earth.
-    pub fn path(&self, clock: Clock) -> Vec<PathPoint> {
-        let Some(umbra) = self.umbra else {
+    pub fn path(&self, clock: Clock) -> Path {
+        let line = |side| self.path_line(side, clock);
+
+        Path {
+            middle: line(0.0),
+            edges: [line(1.0), line(-1.0)],
+        }
+    }
+
+    /// A line of the path this many radii to the left of its middle.
+    fn path_line(&self, side: f64, clock: Clock) -> Vec<PathPoint> {
+        let ground = |t| ShadowAxis::at(t).beside(side, t, clock).ground();
+        let missed = |t| if ground(t).on_axis { -1.0 } else { 1.0 };
+        let Some(span) = Span::around(self.maximum, missed) else {
             return Vec::new();
         };
 
-        instants(umbra.touching, PATH_STEP)
-            .filter_map(|instant| ShadowAxis::at(instant).path_point(instant, clock))
+        (0..=PATH_POINTS)
+            .map(|i| {
+                // The umbra races over the ground near sunrise and sunset, so the
+                // instants lie closer together there.
+                let turned = PI * f64::from(i) / f64::from(PATH_POINTS);
+                let t = span.start.plus(span.seconds() * (1.0 - turned.cos()) / 2.0);
+                let ground = ground(t);
+
+                PathPoint {
+                    place: Place::under(normal(ground.point), clock, t),
+                    total: ShadowAxis::at(t).umbra_radius(ground.moon_distance) > 0.0,
+                }
+            })
             .collect()
     }
 
@@ -107,21 +135,25 @@ impl SolarEclipse {
 }
 
 impl ShadowAxis {
-    fn path_point(&self, instant: Instant, clock: Clock) -> Option<PathPoint> {
-        let ground = self.ground();
-        if !ground.on_axis {
-            return None;
-        }
-        let place = |point| Place::under(normal(point), clock, instant);
+    /// The line parallel to the axis this many radii of the umbra to the left of
+    /// it, looking the way the umbra moves over the turning Earth.
+    fn beside(&self, side: f64, t: Instant, clock: Clock) -> Self {
+        let distance = self.ground().moon_distance;
+        let umbra_at = |seconds: f64| {
+            let later = t.plus(seconds);
+            let axis = Self::at(later);
+            let along = scale(axis.direction, distance - axis.moon_distance);
+            let turned = sidereal_time(clock, t) - sidereal_time(clock, later);
+            turn(add(axis.closest, along), turned)
+        };
+        let motion = subtract(umbra_at(1.0), umbra_at(-1.0));
+        let left = unit(cross(motion, self.direction));
+        let offset = side * self.umbra_radius(distance).abs();
 
-        Some(PathPoint {
-            instant,
-            centre: place(ground.point),
-            edges: self
-                .half_path(instant, clock)
-                .map(|half| [add(ground.point, half), subtract(ground.point, half)].map(place)),
-            total: self.umbra_radius(ground.moon_distance) > 0.0,
-        })
+        Self {
+            closest: add(self.closest, scale(left, offset)),
+            ..*self
+        }
     }
 }
 
@@ -155,8 +187,8 @@ impl Footprint {
             magnitude,
             sun_up: views[best].1,
             seen: views
-                .iter()
-                .map(|&(covered, sun_up)| covered.min(sun_up))
+                .windows(2)
+                .map(|pair| highest_of_both(pair[0], pair[1]))
                 .fold(f64::NEG_INFINITY, f64::max),
         }
     }
@@ -172,6 +204,19 @@ fn peak(before: f64, middle: f64, after: f64) -> (f64, f64) {
     let offset = ((before - after) / (2.0 * bend)).clamp(-0.5, 0.5);
 
     (offset, middle - (before - after) * offset / 4.0)
+}
+
+/// The highest that the lower of two values gets between two instants, when both
+/// change evenly.
+fn highest_of_both(before: (f64, f64), after: (f64, f64)) -> f64 {
+    let gaps = (before.0 - before.1, after.0 - after.1);
+    let ends = before.0.min(before.1).max(after.0.min(after.1));
+    if gaps.0 * gaps.1 >= 0.0 {
+        return ends;
+    }
+    let crossing = gaps.0 / (gaps.0 - gaps.1);
+
+    ends.max(before.0 + (after.0 - before.0) * crossing)
 }
 
 impl LunarEclipse {

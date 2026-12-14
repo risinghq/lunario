@@ -6,7 +6,7 @@ mod map;
 mod view;
 
 pub use ground::{Central, Greatest};
-pub use map::{Footprint, Horizon, MoonBesideShadow, PathPoint, Standing};
+pub use map::{Footprint, Horizon, MoonBesideShadow, Path, PathPoint, Standing};
 pub use view::View;
 
 use crate::observer::{EARTH_FLATTENING, EARTH_RADIUS_KM, Place};

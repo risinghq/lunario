@@ -56,18 +56,19 @@ fn the_eclipse_stops_being_total_at_the_edges_of_the_path() {
     let eclipse = solar();
     let footprint = eclipse.footprint(UT);
     let path = eclipse.path(UT);
-    let edges: Vec<Place> = path
-        .iter()
-        .filter_map(|point| point.edges)
-        .flatten()
-        .collect();
 
-    assert!(path.iter().all(|point| point.total));
-    assert!(edges.len() > 300);
+    for line in [&path.middle, &path.edges[0], &path.edges[1]] {
+        assert!(line.len() > 100 && line.iter().all(|point| point.total));
+        // It runs from where the Sun rises to where it sets.
+        for end in [line[0], line[line.len() - 1]] {
+            let up = footprint.at(end.place).sun_up.to_degrees();
+            assert!(up.abs() < 1.5, "{end:?}: {up}");
+        }
+    }
     // The footprint samples every two minutes, which rounds off the sharp peak
     // of the magnitude near the path.
-    for edge in edges {
-        let off = footprint.at(edge).magnitude - 1.0;
+    for edge in path.edges.iter().flatten() {
+        let off = footprint.at(edge.place).magnitude - 1.0;
         assert!(off.abs() < 0.003, "{edge:?}: {off}");
     }
 }
