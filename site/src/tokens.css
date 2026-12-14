@@ -1,19 +1,54 @@
-/* What the calendar adds to the shared theme. */
+/* The page is a printed almanac: one paper, black ink, and the red that
+   almanacs set their notable days in. These override the shared theme. */
 :root {
-  --accent-hue: 285;
+  --accent-hue: 32;
   --tint: 1;
-  --hue: 275;
+  --hue: 255;
 
-  --panel-width: 25rem;
+  --paper: light-dark(oklch(0.977 0.004 230), oklch(0.205 0.045 258));
+  --ink: light-dark(oklch(0.23 0.035 262), oklch(0.93 0.014 90));
+  --rubric: light-dark(oklch(0.52 0.19 30), oklch(0.75 0.145 42));
+
+  --surface: var(--paper);
+  --surface-sunken: var(--paper);
+  --surface-raised: var(--paper);
+  --surface-hover: color-mix(in oklab, var(--ink) 6%, var(--paper));
+  --surface-active: color-mix(in oklab, var(--ink) 11%, var(--paper));
+  --selected-bg: color-mix(in oklab, var(--rubric) 10%, var(--paper));
+  --fg: var(--ink);
+  --fg-muted: color-mix(in oklab, var(--ink) 76%, var(--paper));
+  --fg-subtle: color-mix(in oklab, var(--ink) 64%, var(--paper));
+  --border: color-mix(in oklab, var(--ink) 20%, var(--paper));
+  --border-strong: color-mix(in oklab, var(--ink) 55%, var(--paper));
+  --accent: var(--rubric);
+  --accent-fill: var(--rubric);
+  --focus: var(--rubric);
+
+  --font-sans: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
+  --font-body: var(--font-sans);
+  --font-display: var(--font-sans);
+  --font-mono: "Geist Mono Variable", ui-monospace, Menlo, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.875rem;
+
+  /* Printed things have square corners. */
+  --radius-scale: 0;
+
+  --panel-width: 26rem;
   --glyph: 1rem;
 
-  /* The globe */
-  --ocean: light-dark(oklch(0.93 0.02 240), oklch(0.36 0.04 255));
-  --land: light-dark(oklch(0.83 0.035 130), oklch(0.52 0.045 150));
-  --map-line: light-dark(oklch(0.62 0.03 180), oklch(0.72 0.03 180));
-  --night: light-dark(oklch(0.42 0.05 265), oklch(0.17 0.03 265));
-  --seen: light-dark(oklch(0.6 0.19 285), oklch(0.75 0.16 285));
-  --umbra: oklch(0.15 0.02 285);
+  /* The globe, drawn in the same ink */
+  --ocean: light-dark(oklch(0.955 0.01 230), oklch(0.25 0.05 256));
+  --land: light-dark(oklch(0.875 0.02 235), oklch(0.37 0.052 254));
+  --map-line: var(--ink);
+  --night: light-dark(oklch(0.5 0.045 262), oklch(0.12 0.03 262));
+  --seen: var(--rubric);
+  --umbra: oklch(0.15 0.02 262);
 
   /* The objects */
   --sun: light-dark(oklch(0.76 0.16 75), oklch(0.86 0.15 85));
