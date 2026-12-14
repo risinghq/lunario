@@ -1,9 +1,10 @@
 use std::f64::consts::{PI, TAU};
 
 use sofars::astro::{ab, ldsun};
-use sofars::pnp::{fw2m, nut06a, pfw06};
+use sofars::pnp::{fw2m, pfw06};
 
 use crate::ephemeris::{State, Target, earth, state};
+use crate::nutation::nutation;
 use crate::star::{self, Star};
 use crate::time::{Instant, J2000_JD};
 use crate::vector::{Vector, add, angle_between, dot, length, rotate, scale, subtract, unit};
@@ -174,19 +175,20 @@ fn aberrate(direction: Vector, t: Instant, observer: State) -> Vector {
 }
 
 /// How the Earth's true equator and equinox lie at one instant.
-struct Orientation {
-    from_icrs: [Vector; 3],
+pub(crate) struct Orientation {
+    /// The matrix that turns an ICRS vector to them.
+    pub from_icrs: [Vector; 3],
     obliquity: f64,
 }
 
 impl Orientation {
-    fn at(t: Instant) -> Self {
+    pub fn at(t: Instant) -> Self {
         let (gamma, phi, psi, mean_obliquity) = pfw06(J2000_JD, t.days());
-        let (nutation_longitude, nutation_obliquity) = nut06a(J2000_JD, t.days());
-        let obliquity = mean_obliquity + nutation_obliquity;
+        let nutation = nutation(t.days());
+        let obliquity = mean_obliquity + nutation.obliquity;
 
         Self {
-            from_icrs: fw2m(gamma, phi, psi + nutation_longitude, obliquity),
+            from_icrs: fw2m(gamma, phi, psi + nutation.longitude, obliquity),
             obliquity,
         }
     }

@@ -15,7 +15,6 @@ lto = true
 codegen-units = 1
 strip = true
 
-# Every position evaluates the full IAU 2006/2000A nutation series, which an
-# unoptimised build makes about twenty times slower.
+# The tests compute every year from 2000 to 2060.
 [profile.dev]
 opt-level = 2

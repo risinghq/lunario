@@ -1,8 +1,8 @@
 use std::f64::consts::{PI, TAU};
 
-use sofars::erst::gst06a;
+use sofars::erst::gst06;
 
-use crate::position::{Object, apparent_vector};
+use crate::position::{Object, Orientation, apparent_vector};
 use crate::time::{Clock, DAY, Instant, J2000_JD};
 use crate::vector::{Vector, cross, dot, length, scale, subtract, unit};
 
@@ -97,7 +97,14 @@ pub fn squash(a: Vector) -> Vector {
 
 /// Greenwich apparent sidereal time in radians.
 pub fn sidereal_time(clock: Clock, t: Instant) -> f64 {
-    gst06a(J2000_JD, clock.seconds(t) / DAY, J2000_JD, t.days()).rem_euclid(TAU)
+    gst06(
+        J2000_JD,
+        clock.seconds(t) / DAY,
+        J2000_JD,
+        t.days(),
+        &Orientation::at(t).from_icrs,
+    )
+    .rem_euclid(TAU)
 }
 
 /// Unit vector to a point of a sphere.

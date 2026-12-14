@@ -17,6 +17,7 @@ pub mod eclipses;
 mod ephemeris;
 pub mod meteors;
 pub mod moon;
+mod nutation;
 mod observer;
 pub mod occultations;
 pub mod peru;
