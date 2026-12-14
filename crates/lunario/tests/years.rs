@@ -1,7 +1,9 @@
 //! What holds for any year the calendar covers, and at the edges of that range.
 
 use lunario::meteors::Shower;
-use lunario::{Body, Clock, Instant, Place, Year, YearOutOfRange, meteors, moon, planets, sun};
+use lunario::{
+    Body, Clock, Instant, Place, Year, YearOutOfRange, meteors, moon, planets, position, sun,
+};
 
 #[test]
 fn every_covered_year_has_a_full_calendar() {
@@ -90,6 +92,27 @@ fn jupiter_and_saturn_met_in_december_2020() {
 
     assert!((great.instant.0 - published.0).abs() < 120.0);
     assert!((great.separation.to_degrees() * 60.0 - 6.1).abs() < 0.05);
+}
+
+/// The National Astronomical Observatory of Japan gives these to the minute, in
+/// ecliptic longitude.
+#[test]
+fn uranus_and_neptune_face_the_sun_when_the_almanac_says() {
+    for (planet, (month, day), (hour, minute), apart) in [
+        (Body::Neptune, (3, 24), (23, 13), 0.0),
+        (Body::Uranus, (5, 27), (6, 12), 0.0),
+        (Body::Neptune, (9, 28), (14, 19), 180.0),
+        (Body::Uranus, (11, 30), (9, 22), 180.0),
+    ] {
+        let midnight = Clock::Utc.midnight(2027, month, day).unwrap();
+        let at = midnight.plus(f64::from(hour * 3600 + minute * 60));
+        let longitude = |body| position(body, at).longitude.to_degrees();
+        let found = (longitude(planet) - longitude(Body::Sun)).rem_euclid(360.0);
+        let error = (found - apart + 180.0).rem_euclid(360.0) - 180.0;
+
+        // The Sun gains a degree a day on them, so this is about a minute.
+        assert!(error.abs() < 1.0 / 1440.0, "{planet:?}: {error}");
+    }
 }
 
 #[test]
