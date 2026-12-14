@@ -6,6 +6,19 @@ body {
 body {
   background: var(--surface);
   color: var(--fg);
+  font-optical-sizing: auto;
+}
+
+/* The small print of an almanac: labels, weekdays and clock times. */
+[data-slot="field-label"],
+.tabs button,
+.row-day span,
+.row-time,
+.heading button {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 h1,
@@ -66,14 +79,21 @@ dd {
   padding: var(--space-4);
 }
 
+/* A double rule closes the masthead. */
 .heading {
   display: flex;
-  align-items: center;
+  align-items: end;
   justify-content: space-between;
+  gap: var(--space-3);
+  padding-block-end: var(--space-3);
+  border-block-end: 3px double var(--ink);
 
   & h1 {
     font-size: var(--text-2xl);
-    font-weight: var(--weight-medium);
+    font-style: italic;
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.01em;
+    line-height: 1.1;
   }
 }
 
@@ -123,10 +143,11 @@ dd {
   }
 }
 
+/* The filters read as the key to the marks in the list. */
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  column-gap: var(--space-4);
 }
 
 .chip {
@@ -134,21 +155,22 @@ dd {
   align-items: center;
   gap: var(--space-1);
   min-height: var(--control);
-  padding: 0 var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  padding: 0;
+  border: 0;
   background: none;
-  color: var(--fg-muted);
+  color: var(--fg-subtle);
   font: inherit;
   font-size: var(--text-sm);
   text-decoration: line-through;
   cursor: pointer;
 
   &[aria-pressed="true"] {
-    border-color: var(--border-strong);
-    background: var(--surface-raised);
     color: var(--fg);
     text-decoration: none;
+
+    & .glyph {
+      color: var(--rubric);
+    }
   }
 
   &:hover {
@@ -165,10 +187,12 @@ dd {
   align-items: center;
   gap: var(--space-2);
   min-height: 1.5rem;
+  font-size: var(--text-sm);
+  font-style: italic;
 
   & input {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.125rem;
+    height: 1.125rem;
     margin: 0;
     accent-color: var(--accent-fill);
   }
@@ -475,8 +499,10 @@ button.cell {
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  border-block-end: 1px solid var(--border);
+  border-block: 1px solid var(--ink);
   color: var(--fg-muted);
+  font-size: var(--text-sm);
+  font-style: italic;
 }
 
 .list {
@@ -484,10 +510,13 @@ button.cell {
     position: sticky;
     z-index: var(--z-sticky);
     top: 0;
-    padding: var(--space-2) var(--space-4);
+    margin-inline: var(--space-4);
+    padding-block: var(--space-4) var(--space-1);
+    border-block-end: 1px solid var(--ink);
     background: var(--surface);
-    font-size: var(--text-base);
-    font-weight: var(--weight-medium);
+    font-size: var(--text-xl);
+    font-style: italic;
+    font-weight: var(--weight-regular);
 
     &::first-letter {
       text-transform: uppercase;
@@ -508,19 +537,22 @@ button.cell {
 }
 
 .rows {
-  margin: 0;
-  padding: 0 var(--space-2) var(--space-3);
+  margin: 0 var(--space-4);
+  padding: 0;
   list-style: none;
+
+  & li + li {
+    border-block-start: 1px solid var(--border);
+  }
 }
 
 .row {
   display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
-  gap: var(--space-2);
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  gap: var(--space-3);
   width: 100%;
-  padding: var(--space-2);
+  padding: var(--space-3) var(--space-2);
   border: 0;
-  border-radius: var(--radius-md);
   background: none;
   color: inherit;
   font: inherit;
@@ -537,26 +569,40 @@ button.cell {
 
   &[aria-current] {
     background: var(--selected-bg);
+    box-shadow: inset 3px 0 var(--rubric);
+
+    & .row-day b {
+      color: var(--rubric);
+    }
   }
 }
 
 .row-day {
   color: var(--fg-muted);
-  font-size: var(--text-sm);
+  text-align: center;
 
   & b {
     display: block;
     color: var(--fg);
-    font-size: var(--text-lg);
-    font-weight: var(--weight-medium);
-    line-height: 1.25;
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-regular);
+    line-height: 1;
+  }
+
+  & span {
+    display: block;
   }
 }
 
-.row-title small {
-  display: block;
-  color: var(--fg-muted);
-  font-size: var(--text-sm);
+.row-title {
+  line-height: 1.3;
+
+  & small {
+    display: block;
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+    font-style: italic;
+  }
 }
 
 .row-time {

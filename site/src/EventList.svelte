@@ -131,7 +131,7 @@
             >
               <span class="row-day">
                 <b>{dayIn(event.at, zone).day}</b>
-                {weekday(event.at, calendar.lang, zone)}
+                <span>{weekday(event.at, calendar.lang, zone)}</span>
               </span>
               <span class="row-title">
                 {event.title[calendar.lang]}
