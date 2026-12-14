@@ -26,6 +26,7 @@ pub mod planets;
 mod position;
 mod search;
 mod shadow;
+mod sighting;
 pub mod spanish;
 mod star;
 pub mod sun;
@@ -34,5 +35,6 @@ mod vector;
 
 pub use observer::Place;
 pub use position::{AU_KM, Body, Object, Position, distance_km, position, separation};
+pub use sighting::Sighting;
 pub use star::Star;
 pub use time::{Clock, DateTime, Instant, Span, Year, YearOutOfRange};

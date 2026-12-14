@@ -3,7 +3,7 @@
 use super::{EarthShadow, LunarEclipse, SolarEclipse, ground::Discs};
 use crate::observer::{Observer, Place, RISE_ALTITUDE};
 use crate::position::Body;
-use crate::search::{angle_zeros, minima};
+use crate::search::{minima, positive_parts};
 use crate::shadow::HALF_WINDOW;
 use crate::time::{Clock, Instant, Span};
 
@@ -109,17 +109,9 @@ impl Sky {
     /// The longest part of a span with the body above the horizon.
     fn up_during(&self, span: Span) -> Option<Span> {
         let height = |t| self.altitude(t) - RISE_ALTITUDE.to_radians();
-        let mut bounds = vec![span.start];
-        bounds.extend(angle_zeros(height, span.start, span.end, HORIZON_STEP));
-        bounds.push(span.end);
 
-        bounds
-            .windows(2)
-            .map(|pair| Span {
-                start: pair[0],
-                end: pair[1],
-            })
-            .filter(|part| height(part.middle()) > 0.0)
+        positive_parts(height, span, HORIZON_STEP)
+            .into_iter()
             .max_by(|a, b| a.seconds().total_cmp(&b.seconds()))
     }
 

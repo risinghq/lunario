@@ -4,6 +4,7 @@
 use crate::observer::{Observer, Place, RISE_ALTITUDE, direction};
 use crate::position::{Body, j2000_longitude};
 use crate::search::angle_zeros;
+use crate::sighting::closest_night;
 use crate::time::{Clock, DAY, Instant, Span, Year};
 use crate::vector::Vector;
 
@@ -81,6 +82,10 @@ impl Shower {
         self.entry().radiant.1.to_radians()
     }
 
+    pub(crate) fn radiant(self) -> Vector {
+        direction(self.right_ascension(), self.declination())
+    }
+
     /// Meteors per hour at the peak, under a dark sky with the radiant overhead.
     pub fn zenithal_rate(self) -> u32 {
         self.entry().zenithal_rate
@@ -125,26 +130,16 @@ pub fn peaks(year: &Year) -> Vec<ShowerPeak> {
 
 impl ShowerPeak {
     /// The hours a place has the Sun down and the radiant up, in the night
-    /// closest to the peak. `None` near the poles, when no night begins and ends.
+    /// closest to the peak. `None` where that does not happen. Near the poles,
+    /// where it can last for weeks, the day around the peak.
     pub fn night(&self, place: Place, clock: Clock) -> Option<Span> {
-        let radiant = direction(self.shower.right_ascension(), self.shower.declination());
-        let start = self.instant.plus(-1.5 * DAY);
-        let end = self.instant.plus(1.5 * DAY);
-        let height = |t| height_in_the_dark(radiant, place, clock, t);
+        let radiant = self.shower.radiant();
 
-        let turns = angle_zeros(height, start, end, NIGHT_STEP);
-        let already_up = usize::from(height(start) > 0.0);
-
-        turns
-            .get(already_up..)?
-            .as_chunks()
-            .0
-            .iter()
-            .map(|&[start, end]| Span { start, end })
-            .min_by(|a, b| {
-                let off_peak = |span: &Span| (span.middle().0 - self.instant.0).abs();
-                off_peak(a).total_cmp(&off_peak(b))
-            })
+        closest_night(
+            |t| height_in_the_dark(radiant, place, clock, t),
+            self.instant,
+            NIGHT_STEP,
+        )
     }
 }
 

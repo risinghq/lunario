@@ -79,7 +79,10 @@ pub struct MoonBesideShadow {
 
 impl SolarEclipse {
     pub fn footprint(&self, clock: Clock) -> Footprint {
-        let steps = instants(self.penumbra.touching, STEP)
+        let steps = self
+            .penumbra
+            .touching
+            .instants(STEP)
             .map(|instant| {
                 let turned = -sidereal_time(clock, instant);
                 let seen = |body| turn(apparent_vector(body, instant), turned);
@@ -262,11 +265,4 @@ fn beside(origin: Vector, other: Vector) -> [f64; 2] {
     let east = unit(cross([0.0, 0.0, 1.0], origin));
 
     [dot(other, east), dot(other, cross(origin, east))]
-}
-
-/// Both ends of the span and the instants between them, at most `step` apart.
-fn instants(span: Span, step: f64) -> impl Iterator<Item = Instant> {
-    let count = (span.seconds() / step).ceil().max(1.0);
-
-    (0..=count as u32).map(move |i| span.start.plus(span.seconds() * f64::from(i) / count))
 }

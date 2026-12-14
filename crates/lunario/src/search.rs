@@ -6,7 +6,7 @@
 
 use std::f64::consts::{PI, TAU};
 
-use crate::time::Instant;
+use crate::time::{Instant, Span};
 
 const TOLERANCE_SECONDS: f64 = 1e-3;
 /// Half the span of the central difference that stands for a derivative.
@@ -27,7 +27,23 @@ pub fn angle_zeros(
     zeros_between(angle, &samples(start, end, step), end)
 }
 
-/// The same for an angle that can turn back, as the one between two planets
+/// The parts of a span in which an angle is positive, in order.
+pub fn positive_parts(angle: impl Fn(Instant) -> f64, span: Span, step: f64) -> Vec<Span> {
+    let mut bounds = vec![span.start];
+    bounds.extend(angle_zeros(&angle, span.start, span.end, step));
+    bounds.push(span.end);
+
+    bounds
+        .windows(2)
+        .map(|pair| Span {
+            start: pair[0],
+            end: pair[1],
+        })
+        .filter(|part| angle(part.middle()) > 0.0)
+        .collect()
+}
+
+/// [`angle_zeros`] for an angle that can turn back, as the one between two planets
 /// does. It also samples the turning points, so `step` only has to be shorter
 /// than the time between those, however close together the zeros fall.
 pub fn turning_angle_zeros(

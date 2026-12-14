@@ -52,6 +52,13 @@ impl Span {
     pub(crate) fn middle(&self) -> Instant {
         self.start.plus(self.seconds() / 2.0)
     }
+
+    /// Both ends and the instants between them, at most `step` seconds apart.
+    pub(crate) fn instants(self, step: f64) -> impl Iterator<Item = Instant> {
+        let count = (self.seconds() / step).ceil().max(1.0);
+
+        (0..=count as u32).map(move |i| self.start.plus(self.seconds() * f64::from(i) / count))
+    }
 }
 
 /// The scale that calendar dates and hours are read in.
