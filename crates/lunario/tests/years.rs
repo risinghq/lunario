@@ -1,6 +1,7 @@
 //! What holds for any year the calendar covers, and at the edges of that range.
 
-use lunario::{Body, Clock, Instant, Place, Year, YearOutOfRange, moon, planets, sun};
+use lunario::meteors::Shower;
+use lunario::{Body, Clock, Instant, Place, Year, YearOutOfRange, meteors, moon, planets, sun};
 
 #[test]
 fn every_covered_year_has_a_full_calendar() {
@@ -48,6 +49,13 @@ fn every_covered_year_has_a_full_calendar() {
         );
         assert!(
             apsides.windows(2).all(|pair| pair[0].kind != pair[1].kind),
+            "{number}"
+        );
+
+        let showers = meteors::peaks(&year);
+        assert_eq!(showers.len(), Shower::ALL.len(), "{number}");
+        assert!(
+            showers.is_sorted_by(|a, b| a.instant < b.instant),
             "{number}"
         );
     }
