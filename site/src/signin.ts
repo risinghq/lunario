@@ -25,6 +25,7 @@ interface Library {
   initTokenClient(config: {
     client_id: string;
     scope: string;
+    include_granted_scopes: boolean;
     callback: (answer: Answer) => void;
     error_callback: (error: { type: string }) => void;
   }): { requestAccessToken(): void };
@@ -62,6 +63,9 @@ export async function askAccess(): Promise<string> {
       .initTokenClient({
         client_id: CLIENT_ID,
         scope: SCOPE,
+        // The Cloud project is shared, so by default the token would also carry
+        // whatever the reader granted the other rising.sh apps.
+        include_granted_scopes: false,
         callback: ({ access_token, scope }) => {
           // The reader can clear the box for the permission and still go on.
           if (access_token && scope?.split(" ").includes(SCOPE)) {
