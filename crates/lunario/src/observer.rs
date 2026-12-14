@@ -2,7 +2,7 @@ use std::f64::consts::{PI, TAU};
 
 use sofars::erst::gst06a;
 
-use crate::position::{Body, apparent_vector};
+use crate::position::{Object, apparent_vector};
 use crate::time::{Clock, DAY, Instant, J2000_JD};
 use crate::vector::{Vector, cross, dot, length, scale, subtract, unit};
 
@@ -13,6 +13,8 @@ pub const EARTH_FLATTENING: f64 = 1.0 / 298.257_223_563;
 /// Altitude of the centre of the Sun or the Moon as it rises and sets, in
 /// degrees. Refraction and the radius of the disc lower it.
 pub const RISE_ALTITUDE: f64 = -0.833;
+/// The same for a planet or a star, which only refraction lowers.
+pub const POINT_RISE_ALTITUDE: f64 = -0.567;
 
 /// A place on the Earth, in radians. North and east are positive.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -51,9 +53,9 @@ impl Observer {
         }
     }
 
-    /// Vector from this observer to a body, in km.
-    pub fn sight(&self, body: Body) -> Vector {
-        subtract(apparent_vector(body, self.instant), self.position_km)
+    /// Vector from this observer to an object, in km.
+    pub fn sight(&self, object: impl Into<Object>) -> Vector {
+        subtract(apparent_vector(object, self.instant), self.position_km)
     }
 
     /// Angle above the horizon of what is seen along `sight`, without refraction.

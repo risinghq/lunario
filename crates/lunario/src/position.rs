@@ -94,15 +94,17 @@ pub fn distance_km(body: Body, t: Instant) -> f64 {
     length(subtract(barycentric(body, t), earth(t).position))
 }
 
-/// Vector in km from the Earth's centre to where a body appears, against the true
-/// equator and equinox of date.
-pub(crate) fn apparent_vector(body: Body, t: Instant) -> Vector {
-    let direction = rotate(
-        Orientation::at(t).from_icrs,
-        apparent_direction(body.into(), t),
-    );
+/// Vector in km from the Earth's centre to where an object appears, against the
+/// true equator and equinox of date.
+pub(crate) fn apparent_vector(object: impl Into<Object>, t: Instant) -> Vector {
+    let object = object.into();
+    let direction = rotate(Orientation::at(t).from_icrs, apparent_direction(object, t));
+    let distance_km = match object {
+        Object::Body(body) => length(light_path(body, t, earth(t).position)),
+        Object::Star(star) => star::distance_km(star),
+    };
 
-    scale(direction, length(light_path(body, t, earth(t).position)))
+    scale(direction, distance_km)
 }
 
 /// Apparent ecliptic longitude of a body against the equinox of J2000, which

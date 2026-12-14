@@ -102,6 +102,10 @@ pub fn direction(star: Star, t: Instant, observer: Vector) -> Vector {
     )
 }
 
+pub fn distance_km(star: Star) -> f64 {
+    AU_KM / (star.entry().parallax * TAU / ARCSECONDS_PER_TURN)
+}
+
 fn sexagesimal([whole, minutes, seconds]: [f64; 3]) -> f64 {
     whole + minutes / 60.0 + seconds / 3600.0
 }

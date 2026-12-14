@@ -1,10 +1,9 @@
 //! Where the Moon's shadow falls on the ground, and what is seen from there.
 
-use super::{
-    MOON_RADIUS, MOON_UMBRAL_RADIUS, SUN_RADIUS_KM, ShadowAxis, SolarEclipse, earth_outline,
-};
+use super::{MOON_UMBRAL_RADIUS, SUN_RADIUS_KM, SolarEclipse};
 use crate::observer::{EARTH_RADIUS_KM, Observer, Place, normal, sidereal_time, squash, stretch};
 use crate::position::Body;
+use crate::shadow::{MOON_RADIUS, ShadowAxis, earth_outline};
 use crate::time::{Clock, Instant, Span};
 use crate::vector::{Vector, add, angle_between, cross, dot, length, scale, subtract, turn, unit};
 

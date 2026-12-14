@@ -4,11 +4,12 @@
 use std::f64::consts::PI;
 
 use super::ground::Discs;
-use super::{EarthShadow, LunarEclipse, ShadowAxis, SolarEclipse};
+use super::{EarthShadow, LunarEclipse, SolarEclipse};
 use crate::observer::{
     EARTH_RADIUS_KM, Place, RISE_ALTITUDE, direction, normal, sidereal_time, surface,
 };
 use crate::position::{Body, apparent_vector};
+use crate::shadow::ShadowAxis;
 use crate::time::{Clock, HOUR, Instant, Span};
 use crate::vector::{Vector, add, cross, dot, length, scale, subtract, turn, unit};
 

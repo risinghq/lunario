@@ -1,9 +1,10 @@
 //! An eclipse as one place sees it.
 
-use super::{EarthShadow, HALF_WINDOW, LunarEclipse, SolarEclipse, ground::Discs};
+use super::{EarthShadow, LunarEclipse, SolarEclipse, ground::Discs};
 use crate::observer::{Observer, Place, RISE_ALTITUDE};
 use crate::position::Body;
 use crate::search::{angle_zeros, minima};
+use crate::shadow::HALF_WINDOW;
 use crate::time::{Clock, Instant, Span};
 
 /// Shorter than the Sun or the Moon stays up or down during an eclipse, except

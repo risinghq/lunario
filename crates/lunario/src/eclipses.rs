@@ -9,23 +9,19 @@ pub use ground::{Central, Greatest};
 pub use map::{Footprint, Horizon, MoonBesideShadow, Path, PathPoint, Standing};
 pub use view::View;
 
-use crate::observer::{EARTH_FLATTENING, EARTH_RADIUS_KM, Place};
+use crate::observer::{EARTH_RADIUS_KM, Place};
 use crate::position::{Body, apparent_vector, position};
-use crate::search::{angle_zeros, crossing, minima};
-use crate::time::{Clock, DAY, HOUR, Instant, Span, Year};
-use crate::vector::{Vector, add, angle_between, dot, length, scale, subtract, unit};
+use crate::search::{angle_zeros, minima};
+use crate::shadow::{MOON_RADIUS, ShadowAxis, earth_outline};
+use crate::time::{Clock, DAY, Instant, Span, Year};
+use crate::vector::{angle_between, dot, length, scale, subtract, unit};
 
 const SUN_RADIUS_KM: f64 = 696_000.0;
-/// The Moon's radius over the Earth's, as the IAU sets it for the penumbra. It
-/// averages the peaks and valleys of the limb.
-const MOON_RADIUS: f64 = 0.272_507_6;
 /// The smaller radius that only the valleys let light past, for the umbra.
 const MOON_UMBRAL_RADIUS: f64 = 0.272_281;
 /// Height of the air that darkens the edge of the Earth's shadow, from the
 /// crater timings of Herald and Sinnott (2014).
 const DARK_AIR_KM: f64 = 87.0;
-/// No shadow touches its target this long before or after the maximum.
-const HALF_WINDOW: f64 = 4.0 * HOUR;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SolarKind {
@@ -128,50 +124,16 @@ impl Contacts {
     }
 }
 
-impl Span {
-    /// The instants around `maximum` while `gap` is negative.
-    fn around(maximum: Instant, gap: impl Fn(Instant) -> f64) -> Option<Self> {
-        if gap(maximum) >= 0.0 {
-            return None;
-        }
-
-        Some(Self {
-            start: crossing(&gap, maximum.plus(-HALF_WINDOW), maximum),
-            end: crossing(&gap, maximum, maximum.plus(HALF_WINDOW)),
-        })
-    }
-}
-
-/// The line from the Sun's centre through the Moon's.
-struct ShadowAxis {
-    /// Unit vector away from the Sun.
-    direction: Vector,
-    sun_to_moon_km: f64,
-    /// Along the axis from the Moon to its point closest to the Earth's centre.
-    moon_distance: f64,
-    /// From the Earth's centre to that point.
-    closest: Vector,
-}
-
+/// The shadow in sunlight.
 impl ShadowAxis {
     fn at(t: Instant) -> Self {
-        let moon = apparent_vector(Body::Moon, t);
-        let path = subtract(moon, apparent_vector(Body::Sun, t));
-        let direction = unit(path);
-        let moon_distance = -dot(moon, direction);
-
-        Self {
-            direction,
-            sun_to_moon_km: length(path),
-            moon_distance,
-            closest: add(moon, scale(direction, moon_distance)),
-        }
+        Self::cast_by(Body::Sun, t)
     }
 
     fn penumbra_radius(&self) -> f64 {
         let moon = MOON_RADIUS * EARTH_RADIUS_KM;
 
-        moon + self.moon_distance * (SUN_RADIUS_KM + moon) / self.sun_to_moon_km
+        moon + self.moon_distance * (SUN_RADIUS_KM + moon) / self.source_to_moon_km
     }
 
     /// Radius of the umbra this far from the Moon. It is negative past the tip,
@@ -179,7 +141,7 @@ impl ShadowAxis {
     fn umbra_radius(&self, moon_distance: f64) -> f64 {
         let moon = MOON_UMBRAL_RADIUS * EARTH_RADIUS_KM;
 
-        moon - moon_distance * (SUN_RADIUS_KM - moon) / self.sun_to_moon_km
+        moon - moon_distance * (SUN_RADIUS_KM - moon) / self.source_to_moon_km
     }
 
     /// Whether the umbra reaches the ground, at the point of the Earth nearest
@@ -193,16 +155,6 @@ impl ShadowAxis {
     }
 }
 
-/// How far the Earth's outline, seen along a shadow's axis, extends from its
-/// centre towards a point beside that axis. The flattening shortens it near the
-/// poles.
-fn earth_outline(offset: Vector) -> f64 {
-    let northward = unit(offset)[2];
-    let squared_eccentricity = EARTH_FLATTENING * (2.0 - EARTH_FLATTENING);
-
-    EARTH_RADIUS_KM * (1.0 - squared_eccentricity * northward * northward).sqrt()
-}
-
 fn solar_at(maximum: Instant) -> Option<SolarEclipse> {
     let axis = ShadowAxis::at(maximum);
     // A full moon also lies near the line, on the far side of the Earth.
@@ -213,7 +165,7 @@ fn solar_at(maximum: Instant) -> Option<SolarEclipse> {
     let contacts = |radius: fn(&ShadowAxis) -> f64| {
         let gap = |t: Instant, side: f64| {
             let axis = ShadowAxis::at(t);
-            length(axis.closest) - earth_outline(axis.closest) - side * radius(&axis)
+            axis.past_earth() - side * radius(&axis)
         };
 
         Contacts::around(maximum, gap)
