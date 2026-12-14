@@ -73,6 +73,12 @@ fn one_run_writes_the_same_events_to_each_data_format() {
     );
     assert_eq!(eclipse["type"], "annular");
 
+    // The penumbra misses Iquitos and Trujillo.
+    let cities = eclipse["cities"].as_array().unwrap();
+    let names: Vec<_> = cities.iter().map(|view| &view["city"]).collect();
+    assert_eq!(names, ["Lima", "Cusco", "Tacna"]);
+    assert_eq!(cities[0]["best"], "2027-02-06T15:17:26Z");
+
     let wording = "Eclipse anular de Sol. Visible en el Perú";
     assert!(csv.contains(&format!(
         "\r\n2027-02-06,16:00,2027-02-06,11:00,{wording}\r\n"

@@ -367,12 +367,12 @@ fn peru_sees_only_the_lunar_eclipses() {
     assert!(
         solar
             .iter()
-            .all(|eclipse| !eclipse.visible_from(lima, CLOCK))
+            .all(|eclipse| eclipse.seen_from(lima, CLOCK).is_none())
     );
     assert!(
         lunar
             .iter()
-            .all(|eclipse| eclipse.visible_from(lima, CLOCK))
+            .all(|eclipse| eclipse.seen_from(lima, CLOCK).is_some())
     );
 }
 
