@@ -2,7 +2,7 @@
   "name": "lunario-site",
   "account_id": "87dbfa4b79d775c28dda68b15f58a0cb",
   "compatibility_date": "2026-12-01",
-  // The script runs for what no file answers.
+  // The script runs for what no file answers: the feed and the reader's location.
   "main": "server/index.ts",
   "assets": { "directory": "./dist" },
   // opensource.rising.sh is the rising-opensource Worker's custom domain. A
