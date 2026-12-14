@@ -110,6 +110,11 @@ impl View {
     pub fn contacts(&self) -> [Contact; 2] {
         [self.disappearance, self.reappearance]
     }
+
+    /// Whether either contact is visible.
+    pub fn is_visible(&self) -> bool {
+        self.contacts().iter().any(Contact::is_visible)
+    }
 }
 
 impl Contact {

@@ -5,6 +5,7 @@ mod angle;
 mod data;
 mod drawing;
 mod eclipses;
+mod occultations;
 
 use std::collections::HashMap;
 use std::error::Error;

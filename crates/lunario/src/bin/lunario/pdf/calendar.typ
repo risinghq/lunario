@@ -341,6 +341,32 @@ Dos astros no siempre están más cerca en el momento de su conjunción. El máx
   dated-table(title, ([Fecha], [Hora], [Astro], [ε (°)]), rows, "rrlr")
 }
 
+== Ocultaciones
+
+Una ocultación ocurre cuando la Luna pasa delante de un planeta o una estrella y lo tapa. El astro desaparece por un borde de la Luna y reaparece por el otro. Cada ocultación se ve solo desde una parte de la Tierra.
+
+El máximo es el momento en que la línea que une el astro con la Luna pasa más cerca del centro de la Tierra. La columna de visibilidad considera Iquitos, Trujillo, Lima, Cusco y Tacna. Una ocultación es visible si el astro desaparece o reaparece sobre el horizonte y con el Sol ya puesto.
+
+#short-table(
+  [Ocultaciones del #year.],
+  ([Fecha], [Máximo (UT)], [Astro], [Visibilidad]),
+  data.occultations.rows,
+  "rrll",
+)
+
+#if data.occultations.seen.len() > 0 [
+  Los cuadros siguientes dan las horas en las ciudades que ven cada ocultación.
+]
+
+#for occultation in data.occultations.seen {
+  short-table(
+    [Ocultación de #occultation.object en ciudades del Perú, el #occultation.day en hora del Perú.],
+    ([Ciudad], [Desaparece], [Reaparece]),
+    occultation.rows,
+    "lll",
+  )
+}
+
 = Lluvias de meteoros
 
 Una lluvia de meteoros ocurre cuando la Tierra cruza los restos que dejó un cometa o un asteroide en su órbita. Los meteoros, o estrellas fugaces, parecen salir todos de un mismo punto del cielo, llamado radiante.

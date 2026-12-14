@@ -54,12 +54,14 @@ fn entry(year: &Year, event: &Event) -> Vec<String> {
     lines
 }
 
-/// How long to show an event that is not a single moment: an eclipse from its
-/// first contact to its last, and a shower on its best night in Lima.
+/// How long to show an event that is not a single moment: an eclipse or an
+/// occultation from its first contact on the Earth to its last, and a shower on
+/// its best night in Lima.
 fn span(year: &Year, event: &Event) -> Option<Span> {
     match event.phenomenon {
         Phenomenon::SolarEclipse(eclipse) => Some(eclipse.penumbra.touching),
         Phenomenon::LunarEclipse(eclipse) => Some(eclipse.penumbra.touching),
+        Phenomenon::Occultation(occultation) => Some(occultation.span),
         Phenomenon::MeteorShower(peak) => peak.night(peru::LIMA.place, year.clock()),
         _ => None,
     }

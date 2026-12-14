@@ -2,6 +2,7 @@
 
 use crate::eclipses::{LunarEclipse, SolarEclipse};
 use crate::observer::Place;
+use crate::occultations::Occultation;
 use crate::time::Clock;
 
 /// Peru keeps UTC−5 all year.
@@ -36,6 +37,15 @@ pub fn sees_lunar(eclipse: &LunarEclipse, clock: Clock) -> bool {
     CITIES
         .iter()
         .any(|city| eclipse.seen_from(city.place, clock).is_some())
+}
+
+/// Whether the object is seen to vanish or come back, with the Sun down, from
+/// one of the cities.
+pub fn sees_occultation(occultation: &Occultation, clock: Clock) -> bool {
+    CITIES
+        .iter()
+        .filter_map(|city| occultation.seen_from(city.place, clock))
+        .any(|view| view.is_visible())
 }
 
 /// `south` and `west` are degrees and minutes.

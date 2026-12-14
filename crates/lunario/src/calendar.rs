@@ -3,6 +3,7 @@
 use crate::eclipses::{self, LunarEclipse, SolarEclipse};
 use crate::meteors::{self, ShowerPeak};
 use crate::moon::{self, NotableFullMoon, PhaseEvent};
+use crate::occultations::{self, Occultation};
 use crate::planets::{self, Approach, Conjunction, Elongation, Opposition, SolarConjunction};
 use crate::position::{Body, Object};
 use crate::star::Star;
@@ -20,6 +21,7 @@ pub enum Phenomenon {
     MoonApsis(moon::Apsis),
     SolarEclipse(SolarEclipse),
     LunarEclipse(LunarEclipse),
+    Occultation(Occultation),
     /// Between the Moon, the planets and the stars. The Sun has its own.
     Conjunction {
         first: Object,
@@ -56,7 +58,7 @@ pub enum Season {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Event {
-    /// The maximum, for an eclipse or a meteor shower.
+    /// The maximum, for an eclipse, an occultation or a meteor shower.
     pub instant: Instant,
     pub phenomenon: Phenomenon,
 }
@@ -67,6 +69,7 @@ pub fn events(year: &Year) -> Vec<Event> {
     let mut events = sun_events(year);
     events.extend(moon_events(year));
     events.extend(eclipse_events(year));
+    events.extend(occultation_events(year));
     for planet in planets::ALL {
         events.extend(planet_events(year, planet));
     }
@@ -141,6 +144,20 @@ fn eclipse_events(year: &Year) -> Vec<Event> {
     });
 
     solar.chain(lunar).collect()
+}
+
+fn occultation_events(year: &Year) -> impl Iterator<Item = Event> {
+    let planets = planets::ALL.map(Object::from);
+    let stars = Star::ALL.map(Object::from);
+
+    planets
+        .into_iter()
+        .chain(stars)
+        .flat_map(|object| occultations::of(year, object))
+        .map(|occultation| Event {
+            instant: occultation.maximum,
+            phenomenon: Phenomenon::Occultation(occultation),
+        })
 }
 
 /// What a planet does with respect to the Sun.

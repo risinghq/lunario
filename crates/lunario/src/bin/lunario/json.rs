@@ -2,6 +2,7 @@
 
 use lunario::calendar::{Event, Phenomenon};
 use lunario::eclipses::{Contacts, Greatest, View};
+use lunario::occultations::{Contact, Occultation};
 use lunario::{AU_KM, Instant, Object, Place, Span, Year, peru, spanish, sun};
 use serde::Serialize;
 use serde_json::{Map, Value, json};
@@ -143,6 +144,15 @@ fn details(year: &Year, phenomenon: &Phenomenon) -> (&'static str, Value) {
                 "cities": views(year, |place| eclipse.seen_from(place, year.clock())),
             }),
         ),
+        Phenomenon::Occultation(occultation) => (
+            "occultation",
+            json!({
+                "object": object(&occultation.object),
+                "visible_from_peru": peru::sees_occultation(occultation, year.clock()),
+                "span": span(year, occultation.span),
+                "cities": occultation_views(year, occultation),
+            }),
+        ),
         Phenomenon::Conjunction {
             first,
             second,
@@ -247,6 +257,29 @@ fn views(year: &Year, seen_from: impl Fn(Place) -> Option<View>) -> Vec<Value> {
                 "magnitude": rounded(view.magnitude, 4),
                 "altitude": degrees(view.altitude),
                 "inside": view.inside.map(|inside| span(year, inside)),
+            }))
+        })
+        .collect()
+}
+
+/// The cities with the object up at either contact, by day or by night.
+fn occultation_views(year: &Year, occultation: &Occultation) -> Vec<Value> {
+    let contact = |contact: Contact| {
+        json!({
+            "utc": iso(year, contact.instant),
+            "altitude": degrees(contact.altitude),
+            "sun_altitude": degrees(contact.sun_altitude),
+        })
+    };
+
+    peru::CITIES
+        .iter()
+        .filter_map(|city| {
+            let view = occultation.seen_from(city.place, year.clock())?;
+            Some(json!({
+                "city": city.name,
+                "disappearance": contact(view.disappearance),
+                "reappearance": contact(view.reappearance),
             }))
         })
         .collect()

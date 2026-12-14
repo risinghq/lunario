@@ -10,7 +10,7 @@ use lunario::sun::{self, Passage};
 use lunario::{AU_KM, Body, DateTime, Instant, Object, Year, peru, position, spanish};
 use serde_json::{Value, json};
 
-use super::{angle, eclipses};
+use super::{angle, eclipses, occultations};
 use crate::when::{in_peru, to_minute, to_second};
 
 type Rows = Vec<Vec<String>>;
@@ -46,6 +46,7 @@ pub fn document(year: &Year, events: &[Event]) -> Value {
             &[&[Body::Moon], planets::ALL.as_slice()].concat(),
             |body| approaches(year, events, body),
         ),
+        "occultations": occultations::section(year, events),
         "meteors": meteors(year, events),
         "days": chronology(year, events),
     })
@@ -73,6 +74,18 @@ pub fn minute(year: &Year, instant: Instant) -> String {
 pub fn second(year: &Year, instant: Instant) -> String {
     let at = to_second(year, instant);
     format!("{:02}:{:02}:{:02}", at.hour, at.minute, at.second as u32)
+}
+
+/// The hour in Peru of something that starts at `start`: `23:34`, or
+/// `Ene 4, 00:12` when its day there is another.
+pub fn minute_in_peru(year: &Year, instant: Instant, start: Instant) -> String {
+    let local = in_peru(instant);
+    let today = day(year, local);
+    if today == day(year, in_peru(start)) {
+        minute(year, local)
+    } else {
+        format!("{today}, {}", minute(year, local))
+    }
 }
 
 fn month(number: i32) -> &'static str {

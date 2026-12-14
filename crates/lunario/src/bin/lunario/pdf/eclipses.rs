@@ -6,7 +6,7 @@ use lunario::{Body, Instant, Place, Span, Year, peru, position, spanish};
 use serde_json::{Value, json};
 
 use super::angle;
-use super::data::{day, day_in_words, minute, second};
+use super::data::{day, day_in_words, minute, minute_in_peru, second};
 use super::drawing;
 use crate::when::in_peru;
 
@@ -132,17 +132,7 @@ fn cities(year: &Year, seen_from: impl Fn(Place) -> Option<View>) -> Value {
     let Some((_, first)) = views.first() else {
         return Value::Null;
     };
-    let first_day = day(year, in_peru(first.seen.start));
-    // An eclipse that crosses midnight names the day where it changes.
-    let hour = |instant: Instant| {
-        let local = in_peru(instant);
-        let today = day(year, local);
-        if today == first_day {
-            minute(year, local)
-        } else {
-            format!("{today}, {}", minute(year, local))
-        }
-    };
+    let hour = |instant| minute_in_peru(year, instant, first.seen.start);
     let rows: Vec<_> = views
         .iter()
         .map(|(name, view)| {

@@ -49,6 +49,11 @@ pub fn describe(event: &Event, year: &Year) -> String {
             lunar_kind(eclipse.kind),
             visibility(peru::sees_lunar(&eclipse, year.clock()))
         ),
+        Phenomenon::Occultation(occultation) => format!(
+            "Ocultación {} por la Luna. {}",
+            of(occultation.object),
+            visibility(peru::sees_occultation(&occultation, year.clock()))
+        ),
         Phenomenon::Conjunction { first, second, .. } => {
             let (subject, other) = subject_first(first, second);
             format!("Conjunción {} con {}", of(subject), the(other))
