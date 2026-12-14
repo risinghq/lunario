@@ -2,9 +2,10 @@
 
 `lunario` computes a yearly astronomical calendar in Rust, for any year from
 2000 to 2060. It finds the seasons, the Moon's phases, perigees and apogees,
-supermoons, and the days the Sun passes overhead at a place. Positions come
-from JPL's DE440 ephemeris, which is built into the crate, so it needs no
-download and no network.
+supermoons, the days the Sun passes overhead at a place, and when the Moon, the
+planets and the bright stars meet in the sky. Positions come from JPL's DE440
+ephemeris, which is built into the crate, so it needs no download and no
+network.
 
 ## Use
 
@@ -33,8 +34,12 @@ $ cargo run --example year 2027
 - Moon phases, perigees and apogees, with the Moon's distance and apparent
   diameter.
 - Supermoons and micromoons.
-- The apparent position and distance of the Sun, the Moon and the planets at
-  any instant.
+- Conjunctions and closest approaches between the Moon, the planets from Mercury
+  to Saturn, and Aldebaran, Pollux, Regulus, Spica and Antares.
+- Conjunctions with the Sun, oppositions, and the greatest elongations of
+  Mercury and Venus.
+- The apparent position of the Sun, the Moon, the planets and those stars at
+  any instant, and the angle between any two of them.
 
 [docs/method.md](docs/method.md) defines each event.
 [docs/development.md](docs/development.md) covers the checks and the ephemeris
