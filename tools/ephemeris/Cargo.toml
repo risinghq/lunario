@@ -1,0 +1,10 @@
+[package]
+name = "lunario-ephemeris"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+spicekit = "0.2.3"

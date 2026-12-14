@@ -1,0 +1,29 @@
+pub type Vector = [f64; 3];
+
+pub fn add(a: Vector, b: Vector) -> Vector {
+    [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
+}
+
+pub fn subtract(a: Vector, b: Vector) -> Vector {
+    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+}
+
+pub fn scale(a: Vector, factor: f64) -> Vector {
+    a.map(|x| x * factor)
+}
+
+pub fn dot(a: Vector, b: Vector) -> f64 {
+    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+}
+
+pub fn length(a: Vector) -> f64 {
+    dot(a, a).sqrt()
+}
+
+pub fn unit(a: Vector) -> Vector {
+    scale(a, 1.0 / length(a))
+}
+
+pub fn rotate(matrix: [Vector; 3], a: Vector) -> Vector {
+    matrix.map(|row| dot(row, a))
+}

@@ -1,0 +1,128 @@
+use std::f64::consts::TAU;
+
+use sofars::astro::{ab, ldsun};
+use sofars::pnp::{fw2m, nut06a, pfw06};
+
+use crate::ephemeris::{State, Target, earth, state};
+use crate::time::{Instant, J2000_JD};
+use crate::vector::{Vector, add, dot, length, rotate, scale, subtract, unit};
+
+/// The astronomical unit in km.
+pub const AU_KM: f64 = 149_597_870.7;
+const LIGHT_KM_PER_SECOND: f64 = 299_792.458;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Body {
+    Sun,
+    Moon,
+    Mercury,
+    Venus,
+    Mars,
+    Jupiter,
+    Saturn,
+    Uranus,
+    Neptune,
+}
+
+/// Where a body appears from the centre of the Earth, against the true equator
+/// and equinox of date. Angles are in radians.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Position {
+    /// From 0 to 2π.
+    pub right_ascension: f64,
+    pub declination: f64,
+    /// Ecliptic longitude, from 0 to 2π.
+    pub longitude: f64,
+}
+
+/// Apparent position of a body, with light time, aberration and, for the
+/// planets, the bending of light by the Sun.
+///
+/// # Panics
+///
+/// If `t` is more than half a year outside [`Year::FIRST`] to [`Year::LAST`].
+///
+/// [`Year::FIRST`]: crate::Year::FIRST
+/// [`Year::LAST`]: crate::Year::LAST
+pub fn position(body: Body, t: Instant) -> Position {
+    let observer = earth(t);
+    let astrometric = unit(light_path(body, t, observer.position));
+    let natural = match body {
+        Body::Sun | Body::Moon => astrometric,
+        _ => bend_around_sun(astrometric, t, observer.position),
+    };
+
+    of_date(aberrate(natural, t, observer), t)
+}
+
+/// Distance between the centres of the Earth and a body at one instant,
+/// without light time.
+///
+/// # Panics
+///
+/// As [`position`] does.
+pub fn distance_km(body: Body, t: Instant) -> f64 {
+    length(subtract(barycentric(body, t), earth(t).position))
+}
+
+fn barycentric(body: Body, t: Instant) -> Vector {
+    let target = match body {
+        Body::Moon => {
+            let barycenter = state(Target::EarthMoonBarycenter, t).position;
+            return add(barycenter, state(Target::Moon, t).position);
+        }
+        Body::Sun => Target::Sun,
+        Body::Mercury => Target::Mercury,
+        Body::Venus => Target::Venus,
+        Body::Mars => Target::Mars,
+        Body::Jupiter => Target::Jupiter,
+        Body::Saturn => Target::Saturn,
+        Body::Uranus => Target::Uranus,
+        Body::Neptune => Target::Neptune,
+    };
+
+    state(target, t).position
+}
+
+/// Vector from the observer to where the body was when its light left it.
+fn light_path(body: Body, t: Instant, observer: Vector) -> Vector {
+    let mut path = subtract(barycentric(body, t), observer);
+    for _ in 0..3 {
+        let light_time = length(path) / LIGHT_KM_PER_SECOND;
+        path = subtract(barycentric(body, t.plus(-light_time)), observer);
+    }
+    path
+}
+
+fn bend_around_sun(direction: Vector, t: Instant, observer: Vector) -> Vector {
+    let from_sun = subtract(observer, state(Target::Sun, t).position);
+
+    ldsun(direction, unit(from_sun), length(from_sun) / AU_KM)
+}
+
+fn aberrate(direction: Vector, t: Instant, observer: State) -> Vector {
+    let sun_distance = length(subtract(observer.position, state(Target::Sun, t).position));
+    let velocity = scale(observer.velocity, 1.0 / LIGHT_KM_PER_SECOND);
+    let inverse_lorentz = (1.0 - dot(velocity, velocity)).sqrt();
+
+    ab(&direction, &velocity, sun_distance / AU_KM, inverse_lorentz)
+}
+
+/// Turn an ICRS direction to the equator and equinox of date.
+fn of_date(direction: Vector, t: Instant) -> Position {
+    let (gamma, phi, psi, mean_obliquity) = pfw06(J2000_JD, t.days());
+    let (nutation_longitude, nutation_obliquity) = nut06a(J2000_JD, t.days());
+    let obliquity = mean_obliquity + nutation_obliquity;
+
+    let [x, y, z] = rotate(
+        fw2m(gamma, phi, psi + nutation_longitude, obliquity),
+        direction,
+    );
+    let ecliptic_y = y * obliquity.cos() + z * obliquity.sin();
+
+    Position {
+        right_ascension: y.atan2(x).rem_euclid(TAU),
+        declination: z.asin(),
+        longitude: ecliptic_y.atan2(x).rem_euclid(TAU),
+    }
+}

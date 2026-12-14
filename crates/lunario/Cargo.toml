@@ -1,0 +1,16 @@
+[package]
+name = "lunario"
+description = "Compute a yearly astronomical calendar: Sun, Moon, planets and eclipses"
+readme = "../../README.md"
+keywords = ["astronomy", "calendar", "ephemeris", "moon", "eclipse"]
+categories = ["science", "date-and-time"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/lunario"
+include = ["/src/", "/data/", "/LICENSE"]
+
+[dependencies]
+sofars = "0.6.3"

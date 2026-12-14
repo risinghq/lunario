@@ -1,0 +1,21 @@
+[workspace]
+resolver = "3"
+members = ["crates/lunario", "tools/ephemeris"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "Apache-2.0"
+repository = "https://github.com/risinghq/lunario"
+
+# Smaller, faster release binaries.
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+# Every position evaluates the full IAU 2006/2000A nutation series, which an
+# unoptimised build makes about twenty times slower.
+[profile.dev]
+opt-level = 2
