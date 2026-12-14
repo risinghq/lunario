@@ -12,6 +12,7 @@
 //! # Ok::<(), lunario::YearOutOfRange>(())
 //! ```
 
+pub mod advice;
 pub mod calendar;
 pub mod eclipses;
 pub mod english;
