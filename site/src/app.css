@@ -420,17 +420,21 @@ dd {
 .month-name {
   align-self: center;
   color: var(--fg-muted);
-  font-size: var(--text-xs);
   text-align: center;
 }
 
 .day-name {
   grid-area: calc(var(--day) + 1) / 1;
   padding-inline-end: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
 }
 
 .month-name {
   grid-area: 1 / calc(var(--month) + 1);
+  color: var(--fg);
+  font-size: var(--text-sm);
+  font-style: italic;
 }
 
 .cell {
@@ -443,13 +447,15 @@ dd {
   min-width: 0;
   padding: var(--space-1) 0;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-block-start: 1px solid var(--border);
   background: none;
   color: var(--fg);
 }
 
+/* A day with something in it is inked. */
 button.cell {
-  background: var(--surface-sunken);
+  border-block-start-color: var(--ink);
+  background: var(--surface-hover);
   cursor: pointer;
 
   &:hover {

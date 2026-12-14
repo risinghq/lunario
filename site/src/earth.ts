@@ -76,6 +76,15 @@ const fragmentShader = /* glsl */ `
     return asin(clamp(dot(up, toward(body)), -1.0, 1.0)) / RADIANS;
   }
 
+  // Ink on the meridians and parallels, every 30 degrees.
+  float graticule() {
+    vec2 degrees = mapAt * vec2(360.0, 180.0);
+    vec2 away = abs(fract(degrees / 30.0 + 0.5) - 0.5) * 30.0;
+    vec2 line = 1.0 - smoothstep(vec2(0.0), 1.2 * fwidth(degrees), away);
+    // Meridians crowd into a blot at the poles.
+    return max(line.x * step(abs(degrees.y - 90.0), 75.0), line.y);
+  }
+
   // Tints where a margin is positive and draws its edge.
   vec3 tint(vec3 color, float margin) {
     float width = fwidth(margin);
@@ -112,8 +121,9 @@ const fragmentShader = /* glsl */ `
     float curve = 1.0 / sqrt(1.0 - FLATNESS * up.z * up.z);
     ground = up * curve * vec3(1.0, 1.0, 1.0 - FLATNESS);
 
-    vec2 drawn = texture2D(map, mapAt).rg;
-    vec3 color = mix(mix(ocean, land, drawn.r), border, drawn.g * 0.7);
+    vec3 drawn = texture2D(map, mapAt).rgb;
+    float ink = max(max(drawn.b * 0.75, drawn.g * 0.3), graticule() * 0.2);
+    vec3 color = mix(mix(ocean, land, drawn.r), border, ink);
     float day = smoothstep(-6.0, 0.0, altitude(sun));
     color = mix(mix(color, night, 0.62), color, day);
 
@@ -129,7 +139,7 @@ const fragmentShader = /* glsl */ `
       color = eclipse(color);
     }
 
-    color = mix(border, color, smoothstep(0.0, 0.22, facing));
+    color = mix(border, color, smoothstep(0.0, 0.14, facing));
     gl_FragColor = vec4(color, 1.0);
   }
 `;
@@ -157,7 +167,7 @@ const toBody = ({ longitude, latitude, distanceKm }: Overhead) => {
   return new Vector4(x, y, z, EARTH_RADIUS_KM / distanceKm);
 };
 
-/** The land in red and the borders in green. */
+/** The land in red, the borders in green and the coasts in blue. */
 async function drawMap(): Promise<HTMLCanvasElement> {
   const response = await fetch(atlas);
   if (!response.ok) throw new Error(`${response.status} ${atlas}`);
@@ -192,6 +202,9 @@ async function drawMap(): Promise<HTMLCanvasElement> {
   }
   pen.fillStyle = "rgb(255 0 0)";
   pen.fill("evenodd");
+  pen.strokeStyle = "rgb(0 0 255)";
+  pen.lineWidth = 3;
+  pen.stroke();
 
   pen.beginPath();
   const borders = mesh(world, world.objects.countries, (a, b) => a !== b);
