@@ -41,6 +41,7 @@
 
   --panel-width: 26rem;
   --glyph: 1rem;
+  --control-shadow: none;
 
   /* The globe, drawn in the same ink */
   --ocean: light-dark(oklch(0.955 0.01 230), oklch(0.25 0.05 256));

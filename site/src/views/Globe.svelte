@@ -143,7 +143,7 @@
     const named: Label[] = [
       { text: place.name[calendar.lang], position: here },
     ];
-    marks.add(dot(here, "--surface", 7), dot(here, "--accent", 5));
+    marks.add(dot(here, "--fg", 6));
     bodies.forEach(({ name, token, longitude, latitude }, index) => {
       const below = onGlobe(longitude, latitude);
       const above = below

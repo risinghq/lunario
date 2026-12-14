@@ -273,7 +273,11 @@ dd {
     height: 0.75rem;
     margin-inline-end: var(--space-2);
     border: 1px solid var(--seen);
-    background: color-mix(in oklab, var(--seen) 42%, transparent);
+    background: repeating-linear-gradient(
+      135deg,
+      var(--seen) 0 1px,
+      color-mix(in oklab, var(--seen) 10%, transparent) 1px 4px
+    );
     vertical-align: -0.0625rem;
     content: "";
   }
@@ -433,7 +437,7 @@ dd {
 .month-name {
   grid-area: 1 / calc(var(--month) + 1);
   color: var(--fg);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   font-style: italic;
 }
 
@@ -452,10 +456,7 @@ dd {
   color: var(--fg);
 }
 
-/* A day with something in it is inked. */
 button.cell {
-  border-block-start-color: var(--ink);
-  background: var(--surface-hover);
   cursor: pointer;
 
   &:hover {
@@ -478,12 +479,15 @@ button.cell {
   height: 0.75rem;
   opacity: 0.6;
 
+  /* As almanacs print it: the dark part in ink, the lit part left open. */
   & circle {
-    fill: var(--border-strong);
+    fill: light-dark(var(--ink), var(--paper));
+    stroke: var(--ink);
+    stroke-width: 1;
   }
 
   & path {
-    fill: var(--sun);
+    fill: light-dark(var(--paper), var(--ink));
   }
 }
 
@@ -727,6 +731,7 @@ button.cell {
   .month-name {
     grid-area: calc(var(--month) + 1) / 1;
     padding-inline-end: var(--space-2);
+    font-size: var(--text-sm);
     text-align: start;
   }
 
