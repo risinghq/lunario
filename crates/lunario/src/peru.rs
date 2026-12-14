@@ -13,11 +13,13 @@ pub struct City {
     pub place: Place,
 }
 
+pub const LIMA: City = city("Lima", (12, 2), (77, 1));
+
 /// From north to south.
 pub const CITIES: [City; 5] = [
     city("Iquitos", (3, 45), (73, 14)),
     city("Trujillo", (8, 6), (79, 1)),
-    city("Lima", (12, 2), (77, 1)),
+    LIMA,
     city("Cusco", (13, 31), (71, 58)),
     city("Tacna", (18, 0), (70, 14)),
 ];
