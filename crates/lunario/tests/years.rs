@@ -1,6 +1,6 @@
 //! What holds for any year the calendar covers, and at the edges of that range.
 
-use lunario::{Clock, Instant, Year, YearOutOfRange, moon, sun};
+use lunario::{Body, Clock, Instant, Year, YearOutOfRange, moon, planets, sun};
 
 #[test]
 fn every_covered_year_has_a_full_calendar() {
@@ -51,6 +51,46 @@ fn every_covered_year_has_a_full_calendar() {
             "{number}"
         );
     }
+}
+
+#[test]
+fn inner_planets_alternate_sides_of_the_sun() {
+    let years = || (Year::FIRST..=Year::LAST).map(|n| Year::new(n, Clock::Utc).unwrap());
+
+    for planet in [Body::Mercury, Body::Venus] {
+        let directions: Vec<_> = years()
+            .flat_map(|year| planets::greatest_elongations(&year, planet))
+            .map(|event| event.direction)
+            .collect();
+        let sides: Vec<_> = years()
+            .flat_map(|year| planets::solar_conjunctions(&year, planet))
+            .map(|event| event.side)
+            .collect();
+
+        assert!(directions.len() > 70 && sides.len() > 70, "{planet:?}");
+        assert!(directions.windows(2).all(|pair| pair[0] != pair[1]));
+        assert!(sides.windows(2).all(|pair| pair[0] != pair[1]));
+    }
+}
+
+#[test]
+fn jupiter_and_saturn_met_in_december_2020() {
+    let year = Year::new(2020, Clock::Utc).unwrap();
+    let approaches = planets::closest_approaches(&year, Body::Jupiter, Body::Saturn);
+    let great = approaches.last().unwrap();
+    let published = Clock::Utc.midnight(2020, 12, 21).unwrap().plus(66_060.0);
+
+    assert!((great.instant.0 - published.0).abs() < 120.0);
+    assert!((great.separation.to_degrees() * 60.0 - 6.1).abs() < 0.05);
+}
+
+#[test]
+fn two_approaches_five_days_apart_are_both_found() {
+    let year = Year::new(2001, Clock::Utc).unwrap();
+    let approaches = planets::closest_approaches(&year, Body::Mercury, Body::Venus);
+
+    assert_eq!(approaches.len(), 3);
+    assert!(approaches[2].instant.0 - approaches[1].instant.0 < 6.0 * 86_400.0);
 }
 
 #[test]

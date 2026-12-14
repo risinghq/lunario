@@ -2,7 +2,7 @@
 //! are in `tests/data`. Its hours follow UT with Terrestrial Time 73.8 s ahead,
 //! rounded to the minute.
 
-use lunario::{AU_KM, Clock, Instant, Year, moon, sun};
+use lunario::{AU_KM, Body, Clock, Instant, Object, Star, Year, moon, planets, sun};
 
 const CLOCK: Clock = Clock::DeltaT(73.8);
 const MINUTE: f64 = 60.0;
@@ -250,4 +250,195 @@ fn zenith_and_nadir_passages_match() {
         }
     }
     assert_eq!(checked, 19);
+}
+
+/// Rows the notes got wrong or left out, from an independent calculation with
+/// Skyfield. `tests/data` leaves the wrong ones out.
+const CORRECTED_CONJUNCTIONS: &str = "\
+ut,first,second,right_ascension,offset_degrees
+01-23 12:40,Moon,Saturn,,-4.35
+02-20 00:03,Moon,Saturn,,-4.64
+03-08 22:11,Saturn,Venus,0:13:13.2,1.00
+04-15 19:11,Moon,Mercury,,-5.20
+08-13 10:58,Moon,Regulus,10:09:46.6,0.56
+12-27 17:30,Moon,Jupiter,,1.52
+12-27 23:23,Moon,Regulus,,1.39
+12-28 17:44,Moon,Mars,,5.33
+";
+/// The same for the approaches. Interpolating the separation between whole hours
+/// reproduces the notes, and puts the Moon up to 0.07° too far from a planet it
+/// nearly covers. The notes leave out the last two.
+const CORRECTED_APPROACHES: &str = "\
+ut,first,second,separation_degrees
+02-18 23:10,Moon,Mercury,0.12
+02-18 23:10,Mercury,Moon,0.12
+06-17 20:30,Moon,Venus,0.27
+06-17 20:30,Venus,Moon,0.27
+10-06 10:24,Moon,Jupiter,0.16
+10-06 10:24,Jupiter,Moon,0.16
+11-02 22:46,Moon,Jupiter,0.48
+11-02 22:46,Jupiter,Moon,0.48
+12-27 16:26,Moon,Jupiter,1.38
+12-27 16:26,Jupiter,Moon,1.38
+12-28 13:29,Moon,Mars,4.74
+12-28 13:29,Mars,Moon,4.74
+";
+
+/// The notes give angles to a hundredth of a degree, some of them cut short
+/// instead of rounded.
+const ANGLE_TOLERANCE: f64 = 0.01;
+
+fn named(name: &str) -> Object {
+    match name {
+        "Sun" => Body::Sun.into(),
+        "Moon" => Body::Moon.into(),
+        "Mercury" => Body::Mercury.into(),
+        "Venus" => Body::Venus.into(),
+        "Mars" => Body::Mars.into(),
+        "Jupiter" => Body::Jupiter.into(),
+        "Saturn" => Body::Saturn.into(),
+        "Aldebaran" => Star::Aldebaran.into(),
+        "Pollux" => Star::Pollux.into(),
+        "Regulus" => Star::Regulus.into(),
+        "Spica" => Star::Spica.into(),
+        "Antares" => Star::Antares.into(),
+        _ => panic!("{name} is not in the notes"),
+    }
+}
+
+/// The rows of both tables that pair `first` with `second`, in order of time.
+fn pair_rows(tables: [&str; 2], first: Object, second: Object) -> Vec<Vec<&str>> {
+    let mut found: Vec<_> = tables
+        .into_iter()
+        .flat_map(rows)
+        .filter(|row| named(row[1]) == first && named(row[2]) == second)
+        .collect();
+    found.sort();
+    found
+}
+
+fn assert_hours(what: &str, right_ascension: f64, expected: &str) {
+    let seconds = right_ascension.to_degrees() / 15.0 * 3600.0;
+    assert_near(what, seconds, sexagesimal(expected) * 3600.0, 0.1);
+}
+
+#[test]
+fn conjunctions_match() {
+    let tables = [
+        include_str!("data/conjunctions.csv"),
+        CORRECTED_CONJUNCTIONS,
+    ];
+    let planets = planets::NAKED_EYE.map(Object::from);
+    let everything = [&planets[..], &Star::ALL.map(Object::from)].concat();
+    let mut checked = 0;
+
+    for first in [&[Body::Sun.into(), Body::Moon.into()], &planets[..]].concat() {
+        let others = if first == Body::Sun.into() {
+            &planets[..]
+        } else {
+            &everything
+        };
+        for &second in others.iter().filter(|&&second| second != first) {
+            let found = planets::conjunctions(&year(), first, second);
+            let expected = pair_rows(tables, first, second);
+            // The notes have no table of Saturn and the stars, which do not meet.
+            assert_eq!(found.len(), expected.len(), "{first:?} and {second:?}");
+
+            for (event, row) in found.iter().zip(expected) {
+                let what = format!("{first:?} and {second:?} on {}", row[0]);
+                let offset = row[4].parse().unwrap();
+                assert_near(&what, event.instant.0, noted(row[0]).0, MINUTE);
+                assert_near(&what, event.offset.to_degrees(), offset, ANGLE_TOLERANCE);
+                if !row[3].is_empty() {
+                    assert_hours(&what, event.right_ascension, row[3]);
+                }
+                checked += 1;
+            }
+        }
+    }
+    assert_eq!(checked, tables.into_iter().flat_map(rows).count());
+}
+
+#[test]
+fn closest_approaches_match() {
+    let tables = [include_str!("data/approaches.csv"), CORRECTED_APPROACHES];
+    let bodies = [&[Body::Moon], &planets::NAKED_EYE[..]].concat();
+    let mut checked = 0;
+
+    for &first in &bodies {
+        for &second in bodies.iter().filter(|&&second| second != first) {
+            let found = planets::closest_approaches(&year(), first, second);
+            let expected = pair_rows(tables, first.into(), second.into());
+            assert_eq!(found.len(), expected.len(), "{first:?} and {second:?}");
+
+            for (event, row) in found.iter().zip(expected) {
+                let what = format!("{first:?} and {second:?} on {}", row[0]);
+                let apart = event.separation.to_degrees();
+                assert_near(&what, event.instant.0, noted(row[0]).0, 2.0 * MINUTE);
+                assert_near(&what, apart, row[3].parse().unwrap(), ANGLE_TOLERANCE);
+                checked += 1;
+            }
+        }
+    }
+    assert_eq!(checked, tables.into_iter().flat_map(rows).count());
+}
+
+#[test]
+fn solar_conjunctions_have_the_side_of_the_notes() {
+    use planets::Side::{Inferior, Superior};
+    let sides = |planet| -> Vec<_> {
+        planets::solar_conjunctions(&year(), planet)
+            .into_iter()
+            .map(|event| event.side)
+            .collect()
+    };
+
+    assert_eq!(
+        sides(Body::Mercury),
+        [Superior, Inferior, Superior, Inferior, Superior, Inferior]
+    );
+    assert_eq!(sides(Body::Venus), [Superior, Inferior]);
+    for outer in [Body::Mars, Body::Jupiter, Body::Saturn] {
+        assert_eq!(sides(outer), [Superior], "{outer:?}");
+    }
+}
+
+#[test]
+fn oppositions_match() {
+    let found = planets::NAKED_EYE.map(|planet| planets::oppositions(&year(), planet));
+    assert_eq!(found.each_ref().map(Vec::len), [0, 0, 0, 1, 1]);
+
+    for (event, date, right_ascension) in [
+        (found[3][0], "01-10 09:31", "7:27:09.6"),
+        (found[4][0], "10-05 14:26", "0:45:29.9"),
+    ] {
+        assert_near(date, event.instant.0, noted(date).0, MINUTE);
+        assert_hours(date, event.right_ascension, right_ascension);
+    }
+}
+
+#[test]
+fn greatest_elongations_match() {
+    use planets::Direction::{East, West};
+    let mercury = [
+        ("02-19 17:41", East, 18.12),
+        ("04-03 22:33", West, 27.82),
+        ("06-15 20:00", East, 24.52),
+        ("08-02 08:08", West, 19.47),
+        ("10-12 10:03", East, 25.16),
+        ("11-20 23:32", West, 19.62),
+    ];
+    let venus = [("08-15 06:31", East, 45.89)];
+
+    for (planet, expected) in [(Body::Mercury, &mercury[..]), (Body::Venus, &venus)] {
+        let found = planets::greatest_elongations(&year(), planet);
+        assert_eq!(found.len(), expected.len(), "{planet:?}");
+
+        for (event, &(date, direction, separation)) in found.iter().zip(expected) {
+            let apart = event.separation.to_degrees();
+            assert_eq!(event.direction, direction, "{planet:?} on {date}");
+            assert_near(date, event.instant.0, noted(date).0, 2.0 * MINUTE);
+            assert_near(date, apart, separation, ANGLE_TOLERANCE);
+        }
+    }
 }
