@@ -17,6 +17,7 @@ pub mod calendar;
 pub mod eclipses;
 pub mod english;
 mod ephemeris;
+pub mod ical;
 pub mod meteors;
 pub mod moon;
 mod nutation;
