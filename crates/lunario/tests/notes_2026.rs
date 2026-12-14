@@ -3,7 +3,8 @@
 //! rounded to the minute.
 
 use lunario::eclipses::{self, LunarKind, SolarKind};
-use lunario::{AU_KM, Body, Clock, Instant, Object, Place, Span, Star, Year, moon, planets, sun};
+use lunario::{AU_KM, Body, Clock, Instant, Object, Place, Span, Star, Year};
+use lunario::{calendar, moon, planets, spanish, sun};
 
 const CLOCK: Clock = Clock::DeltaT(73.8);
 const MINUTE: f64 = 60.0;
@@ -535,6 +536,53 @@ fn oppositions_match() {
         assert_near(date, event.instant.0, noted(date).0, MINUTE);
         assert_hours(date, event.right_ascension, right_ascension);
     }
+}
+
+/// Rows of the chronological table that the notes get wrong or leave out.
+const CORRECTED_CALENDAR: &str = "\
+date,time,phenomenon
+01-23,12:40,Conjunción de Saturno con la Luna
+02-18,23:10,Máximo acercamiento entre Mercurio y la Luna
+02-20,00:03,Conjunción de Saturno con la Luna
+04-15,19:11,Conjunción de Mercurio con la Luna
+05-31,08:45,La Luna en fase llena y menor de las microlunas del 2026
+06-14,23:19,La Luna en su perigeo
+06-29,23:56,La Luna en fase llena y microluna
+08-13,10:58,Conjunción de la Luna con Regulus
+10-03,13:25,La Luna en cuarto menguante
+10-06,10:24,Máximo acercamiento entre Júpiter y la Luna
+11-02,22:46,Máximo acercamiento entre Júpiter y la Luna
+12-27,16:26,Máximo acercamiento entre Júpiter y la Luna
+12-27,17:30,Conjunción de Júpiter con la Luna
+12-27,23:23,Conjunción de la Luna con Regulus
+12-28,13:29,Máximo acercamiento entre Marte y la Luna
+12-28,17:44,Conjunción de Marte con la Luna
+";
+
+/// The table gives the showers a day and no hour.
+#[test]
+fn the_chronological_calendar_matches() {
+    let year = year();
+    let events = calendar::events(&year);
+    let tables = [include_str!("data/calendar.csv"), CORRECTED_CALENDAR];
+    let mut expected: Vec<_> = tables.into_iter().flat_map(rows).collect();
+
+    for event in &events {
+        let phenomenon = spanish::describe(event, &year);
+        let matches = |row: &Vec<&str>| {
+            let (time, tolerance) = match row[1] {
+                "" => ("12:00", 12.0 * 60.0 * MINUTE),
+                time => (time, 2.5 * MINUTE),
+            };
+            let at = noted(&format!("{} {time}", row[0]));
+            row[2] == phenomenon && (event.instant.0 - at.0).abs() <= tolerance
+        };
+        let found = expected.iter().position(matches);
+        let at = CLOCK.date_time(event.instant);
+        expected.remove(found.unwrap_or_else(|| panic!("{phenomenon} on {at:?}")));
+    }
+    assert!(expected.is_empty(), "not found: {expected:?}");
+    assert!(events.is_sorted_by_key(|event| event.instant.0));
 }
 
 #[test]
