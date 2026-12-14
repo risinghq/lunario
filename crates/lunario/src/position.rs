@@ -4,8 +4,9 @@ use sofars::astro::{ab, ldsun};
 use sofars::pnp::{fw2m, nut06a, pfw06};
 
 use crate::ephemeris::{State, Target, earth, state};
+use crate::star::{self, Star};
 use crate::time::{Instant, J2000_JD};
-use crate::vector::{Vector, add, dot, length, rotate, scale, subtract, unit};
+use crate::vector::{Vector, add, angle_between, dot, length, rotate, scale, subtract, unit};
 
 /// The astronomical unit in km.
 pub const AU_KM: f64 = 149_597_870.7;
@@ -24,7 +25,26 @@ pub enum Body {
     Neptune,
 }
 
-/// Where a body appears from the centre of the Earth, against the true equator
+/// Anything in the sky that has a [`position`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Object {
+    Body(Body),
+    Star(Star),
+}
+
+impl From<Body> for Object {
+    fn from(body: Body) -> Self {
+        Object::Body(body)
+    }
+}
+
+impl From<Star> for Object {
+    fn from(star: Star) -> Self {
+        Object::Star(star)
+    }
+}
+
+/// Where an object appears from the centre of the Earth, against the true equator
 /// and equinox of date. Angles are in radians.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Position {
@@ -35,8 +55,9 @@ pub struct Position {
     pub longitude: f64,
 }
 
-/// Apparent position of a body, with light time, aberration and, for the
-/// planets, the bending of light by the Sun.
+/// Apparent position of a body or a star, with aberration and, for the planets
+/// and the stars, the bending of light by the Sun. A body has its light time
+/// taken off, and a star has its proper motion and parallax added.
 ///
 /// # Panics
 ///
@@ -44,15 +65,21 @@ pub struct Position {
 ///
 /// [`Year::FIRST`]: crate::Year::FIRST
 /// [`Year::LAST`]: crate::Year::LAST
-pub fn position(body: Body, t: Instant) -> Position {
-    let observer = earth(t);
-    let astrometric = unit(light_path(body, t, observer.position));
-    let natural = match body {
-        Body::Sun | Body::Moon => astrometric,
-        _ => bend_around_sun(astrometric, t, observer.position),
-    };
+pub fn position(object: impl Into<Object>, t: Instant) -> Position {
+    of_date(apparent_direction(object.into(), t), t)
+}
 
-    of_date(aberrate(natural, t, observer), t)
+/// Angle between two objects as they appear from the centre of the Earth, in
+/// radians.
+///
+/// # Panics
+///
+/// As [`position`] does.
+pub fn separation(a: impl Into<Object>, b: impl Into<Object>, t: Instant) -> f64 {
+    angle_between(
+        apparent_direction(a.into(), t),
+        apparent_direction(b.into(), t),
+    )
 }
 
 /// Distance between the centres of the Earth and a body at one instant,
@@ -63,6 +90,21 @@ pub fn position(body: Body, t: Instant) -> Position {
 /// As [`position`] does.
 pub fn distance_km(body: Body, t: Instant) -> f64 {
     length(subtract(barycentric(body, t), earth(t).position))
+}
+
+/// Unit vector to where an object appears, on the ICRS axes.
+fn apparent_direction(object: Object, t: Instant) -> Vector {
+    let observer = earth(t);
+    let astrometric = match object {
+        Object::Body(body) => unit(light_path(body, t, observer.position)),
+        Object::Star(star) => star::direction(star, t, observer.position),
+    };
+    let natural = match object {
+        Object::Body(Body::Sun | Body::Moon) => astrometric,
+        _ => bend_around_sun(astrometric, t, observer.position),
+    };
+
+    aberrate(natural, t, observer)
 }
 
 fn barycentric(body: Body, t: Instant) -> Vector {

@@ -14,11 +14,14 @@
 
 mod ephemeris;
 pub mod moon;
+pub mod planets;
 mod position;
 mod search;
+mod star;
 pub mod sun;
 mod time;
 mod vector;
 
-pub use position::{AU_KM, Body, Position, distance_km, position};
+pub use position::{AU_KM, Body, Object, Position, distance_km, position, separation};
+pub use star::Star;
 pub use time::{Clock, DateTime, Instant, Year, YearOutOfRange};

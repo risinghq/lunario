@@ -24,6 +24,12 @@ pub fn unit(a: Vector) -> Vector {
     scale(a, 1.0 / length(a))
 }
 
+/// Angle between two unit vectors, which the chord gives better than the dot
+/// product when it is small.
+pub fn angle_between(a: Vector, b: Vector) -> f64 {
+    2.0 * (length(subtract(a, b)) / 2.0).min(1.0).asin()
+}
+
 pub fn rotate(matrix: [Vector; 3], a: Vector) -> Vector {
     matrix.map(|row| dot(row, a))
 }
