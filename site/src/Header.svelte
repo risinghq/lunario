@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { canDownload, download } from "./actions";
+  import { canAdd } from "./actions";
+  import { adding } from "./adding.svelte";
   import { calendar } from "./calendar.svelte";
 
   let scrolled = $state(0);
@@ -30,7 +31,7 @@
         aria-label={text.otherLanguage}
         onclick={() => (calendar.lang = other)}>{other.toUpperCase()}</button
       >
-      <button class="primary" disabled={!canDownload()} onclick={download}
+      <button class="primary" disabled={!canAdd()} onclick={() => adding.show()}
         >{text.add}</button
       >
     </div>

@@ -37,6 +37,15 @@ run = [
   "wasm-bindgen --target web --out-dir site/src/wasm --out-name lunario target/wasm32-unknown-unknown/release/lunario_web.wasm",
 ]
 
+[tasks.pdf]
+description = "Write the almanacs the site offers into site/public/pdf"
+run = """
+mkdir -p site/public/pdf
+for year in 2026 2027 2028 2029 2030; do
+  cargo gc run --locked --release -p lunario -- "$year" -o "site/public/pdf/calendario-astronomico-$year.pdf"
+done
+"""
+
 [tasks.check]
 description = "Run every check CI runs: lint and test"
 depends = ["lint", "test"]

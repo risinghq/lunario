@@ -29,15 +29,40 @@ WebAssembly. Build the crate first, and again after each change to `crates/`:
 
 ```bash
 mise run wasm
+mise run pdf
 cd site
 bun install
 bun run dev
 ```
 
+`mise run pdf` writes the almanacs the page offers for download. Without them the
+page hides those links.
+
 `bun run check` type-checks the page and `bun run build` writes `site/dist`. The
 [site workflow](../.github/workflows/site.yml) runs both. A push to `master` that
 changes the crates or the page also deploys it to
 <https://opensource.rising.sh/lunario>.
+
+## Adding to Google Calendar
+
+The page asks Google for a token in the browser and writes the events itself.
+There is no server, and the token is not stored.
+
+- The OAuth client is `lunario`, in the Google Cloud project `teams-rising-sh`
+  that the rising.sh apps share. Its ID is in
+  [signin.ts](../site/src/signin.ts). It is public and has no use for a secret.
+- It accepts `https://opensource.rising.sh` and `http://localhost:5173`, so test
+  sign-in on the default port.
+- The only scope is `calendar.app.created`: the page can write to calendars it
+  created and no others. A broader scope puts the shared consent screen back into
+  Google's review.
+- That scope cannot list calendars, so the browser remembers the ID of the one it
+  made for each place. Another browser makes a second calendar.
+- [gcal.ts](../site/src/gcal.ts) gives each event an ID from its UID, so adding
+  twice updates the events instead of duplicating them.
+
+A change in what the page sends to Google also changes the
+[privacy page](https://rising.sh/privacy/).
 
 ## Rebuilding the list of places
 

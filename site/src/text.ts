@@ -75,7 +75,7 @@ const es = {
     ],
     [
       "¿Puedo ponerlo en mi calendario?",
-      "Sí. Descarga el archivo .ics e impórtalo en Google Calendar, Apple o Outlook. Incluye los eventos que tengas filtrados en la lista.",
+      "Sí. Puedes agregarlo directo a Google Calendar con tu cuenta, o descargar un archivo .ics para Apple u Outlook. Van los eventos que muestre tu lista.",
     ],
   ] as [string, string][],
   methodLink: "Cómo se calcula",
@@ -92,8 +92,33 @@ const es = {
   noEvents: "Ningún evento coincide con lo que elegiste.",
   showAll: "Mostrar todo",
   count: (count: number) => (count === 1 ? "1 evento" : `${count} eventos`),
-  download: "Descargar para tu calendario",
-  downloadNote: "Archivo .ics con los eventos de la lista",
+  addSummary: (count: number, year: number, place: string) =>
+    `${count === 1 ? "1 evento" : `${count} eventos`} de ${year} para ${place}: los que muestra tu lista. Fíltrala para llevar menos.`,
+  toGoogle: "Agregar a Google Calendar",
+  googleNote:
+    "Crea un calendario nuevo en tu cuenta, y lunario solo puede tocar ese. Nada pasa por nuestros servidores.",
+  privacy: "Privacidad",
+  waiting: "Esperando a Google…",
+  addingEvents: (done: number, total: number) =>
+    `Agregando ${done} de ${total}`,
+  added: (count: number, name: string) =>
+    `Listo. El calendario «${name}» tiene ${count === 1 ? "1 evento" : `${count} eventos`}.`,
+  openGoogle: "Abrir Google Calendar",
+  addFailed: {
+    blocked:
+      "El navegador bloqueó la ventana de Google. Permite las ventanas emergentes y vuelve a intentarlo.",
+    denied:
+      "Falta el permiso para crear el calendario. Vuelve a intentarlo y márcalo en la ventana de Google.",
+    other:
+      "No se pudo terminar. Vuelve a intentarlo: los eventos no se duplican.",
+  },
+  file: "Descargar archivo .ics",
+  fileNote: "Para Apple Calendar, Outlook y otros calendarios.",
+  almanac: (year: number) => `Descargar el almanaque ${year} (PDF)`,
+  almanacNote: "El año completo para imprimir, calculado para Perú.",
+  close: "Cerrar",
+  closeLead:
+    "Lleva las fechas de tu lista a Google Calendar, Apple u Outlook.",
   loading: "Descargando las posiciones de los planetas",
   computing: "Calculando el año",
   failed: "No se pudo cargar el calendario.",
@@ -178,7 +203,7 @@ const en: typeof es = {
     ],
     [
       "Can I put it in my calendar?",
-      "Yes. Download the .ics file and import it into Google Calendar, Apple or Outlook. It holds the events your list is showing.",
+      "Yes. Sign in with Google to add it straight to Google Calendar, or download an .ics file for Apple or Outlook. Either way you get the events your list is showing.",
     ],
   ],
   methodLink: "How it is computed",
@@ -195,8 +220,30 @@ const en: typeof es = {
   noEvents: "No event matches what you chose.",
   showAll: "Show everything",
   count: (count) => (count === 1 ? "1 event" : `${count} events`),
-  download: "Download for your calendar",
-  downloadNote: "An .ics file with the events in the list",
+  addSummary: (count, year, place) =>
+    `${count === 1 ? "1 event" : `${count} events`} of ${year} for ${place}: the ones your list shows. Filter it to take fewer.`,
+  toGoogle: "Add to Google Calendar",
+  googleNote:
+    "Creates a new calendar in your account, and lunario can only touch that one. Nothing passes through our servers.",
+  privacy: "Privacy",
+  waiting: "Waiting for Google…",
+  addingEvents: (done, total) => `Adding ${done} of ${total}`,
+  added: (count, name) =>
+    `Done. The calendar “${name}” has ${count === 1 ? "1 event" : `${count} events`}.`,
+  openGoogle: "Open Google Calendar",
+  addFailed: {
+    blocked:
+      "The browser blocked Google's window. Allow pop-ups and try again.",
+    denied:
+      "Permission to create the calendar is missing. Try again and tick it in Google's window.",
+    other: "It did not finish. Try again: events are not duplicated.",
+  },
+  file: "Download .ics file",
+  fileNote: "For Apple Calendar, Outlook and other calendars.",
+  almanac: (year) => `Download the ${year} almanac (PDF)`,
+  almanacNote: "The whole year to print, in Spanish, computed for Peru.",
+  close: "Close",
+  closeLead: "Take the dates in your list to Google Calendar, Apple or Outlook.",
   loading: "Downloading the positions of the planets",
   computing: "Computing the year",
   failed: "The calendar did not load.",

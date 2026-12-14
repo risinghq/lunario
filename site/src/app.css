@@ -1034,6 +1034,76 @@ button.cell {
   }
 }
 
+/* Taking the list to a calendar */
+
+.adding {
+  margin: auto;
+  width: min(28rem, 100% - 2rem);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: inherit;
+
+  &[open] {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  &::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+
+  & a.primary,
+  & a.soft {
+    text-decoration: none;
+  }
+
+  & a.primary {
+    color: var(--on-accent);
+  }
+
+  & progress {
+    width: 100%;
+    accent-color: var(--accent-fill);
+  }
+}
+
+.adding-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+
+  & h2 {
+    font-size: var(--text-lg);
+  }
+}
+
+.adding-way {
+  display: grid;
+  gap: var(--space-2);
+
+  & + & {
+    padding-block-start: var(--space-4);
+    border-block-start: 1px dashed var(--dash-color);
+  }
+}
+
+.adding-note {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  text-wrap: pretty;
+
+  & a {
+    color: inherit;
+  }
+}
+
+.adding-failed {
+  font-weight: 500;
+}
+
 /* The last word */
 
 .close {
