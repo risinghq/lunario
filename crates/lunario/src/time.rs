@@ -3,6 +3,7 @@ use std::fmt;
 use sofars::cal::{cal2jd, jd2cal};
 
 pub(crate) const DAY: f64 = 86_400.0;
+pub(crate) const HOUR: f64 = 3_600.0;
 const J2000_MJD: f64 = 51_544.5;
 pub(crate) const J2000_JD: f64 = 2_451_545.0;
 const TT_MINUS_TAI: f64 = 32.184;

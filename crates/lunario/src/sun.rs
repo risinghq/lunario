@@ -3,11 +3,10 @@
 
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
-use sofars::erst::gst06a;
-
+use crate::observer::{Place, sidereal_time};
 use crate::position::{Body, Position, distance_km, position};
 use crate::search::{angle_zeros, maxima, minima, wrap};
-use crate::time::{Clock, DAY, Instant, J2000_JD, Year};
+use crate::time::{Clock, DAY, Instant, Year};
 
 /// The Sun at 0h on one day.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -39,13 +38,6 @@ pub struct Passage {
     pub instant: Instant,
     /// Angle between the centre of the Sun and the vertical, in radians.
     pub offset: f64,
-}
-
-/// A place on the Earth, in radians. North and east are positive.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Place {
-    pub latitude: f64,
-    pub longitude: f64,
 }
 
 pub fn days(year: &Year) -> Vec<Day> {
@@ -138,8 +130,8 @@ fn passages(year: &Year, latitude: f64, longitude: f64) -> Vec<Passage> {
 /// The Sun's meridian passage within half a day of `t`.
 fn nearest_transit(mut t: Instant, longitude: f64, clock: Clock) -> Instant {
     for _ in 0..4 {
-        let sidereal = gst06a(J2000_JD, clock.seconds(t) / DAY, J2000_JD, t.days());
-        let hour_angle = wrap(sidereal + longitude - position(Body::Sun, t).right_ascension);
+        let local_sidereal = sidereal_time(clock, t) + longitude;
+        let hour_angle = wrap(local_sidereal - position(Body::Sun, t).right_ascension);
         t = t.plus(-hour_angle / TAU * DAY);
     }
     t

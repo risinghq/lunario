@@ -92,6 +92,20 @@ pub fn distance_km(body: Body, t: Instant) -> f64 {
     length(subtract(barycentric(body, t), earth(t).position))
 }
 
+/// Vector in km from the Earth's centre to where a body appears, on the ICRS
+/// axes.
+pub(crate) fn apparent_vector(body: Body, t: Instant) -> Vector {
+    scale(
+        apparent_direction(body.into(), t),
+        radiated_distance_km(body, t),
+    )
+}
+
+/// Distance that the light seen at one instant has travelled from a body.
+pub(crate) fn radiated_distance_km(body: Body, t: Instant) -> f64 {
+    length(light_path(body, t, earth(t).position))
+}
+
 /// Unit vector to where an object appears, on the ICRS axes.
 fn apparent_direction(object: Object, t: Instant) -> Vector {
     let observer = earth(t);

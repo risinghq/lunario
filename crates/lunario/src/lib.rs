@@ -12,8 +12,10 @@
 //! # Ok::<(), lunario::YearOutOfRange>(())
 //! ```
 
+pub mod eclipses;
 mod ephemeris;
 pub mod moon;
+mod observer;
 pub mod planets;
 mod position;
 mod search;
@@ -22,6 +24,7 @@ pub mod sun;
 mod time;
 mod vector;
 
+pub use observer::Place;
 pub use position::{AU_KM, Body, Object, Position, distance_km, position, separation};
 pub use star::Star;
 pub use time::{Clock, DateTime, Instant, Year, YearOutOfRange};

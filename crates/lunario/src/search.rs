@@ -101,6 +101,14 @@ fn crossings(
         .collect()
 }
 
+/// The instant between `a` and `b` when a quantity of opposite signs there
+/// passes through zero.
+pub fn crossing(f: impl Fn(Instant) -> f64, a: Instant, b: Instant) -> Instant {
+    let negative_at_a = f(a) < 0.0;
+
+    bisect(f, a, b, negative_at_a)
+}
+
 fn bisect(
     f: impl Fn(Instant) -> f64,
     mut a: Instant,
