@@ -100,6 +100,18 @@ compares the total eclipse of 29 March 2006 with NASA's tables for seven cities.
 The contacts and the maximum are within 1.5 s, and the magnitudes within 0.001.
 NASA's sunrise is about two minutes later than the crate's.
 
+### Maps
+
+[map.rs](../crates/lunario/src/eclipses/map.rs) computes what the maps show, and
+[drawing](../crates/lunario/src/bin/lunario/pdf/drawing/mod.rs) draws it.
+
+| Figure | Shows |
+| --- | --- |
+| Solar eclipse | The Earth from far above the greatest eclipse, with the zone that sees the eclipse. Lines join the places with the same greatest magnitude, and those with the maximum at the same time. Both lines stop where the maximum comes with the Sun down. |
+| Path of the umbra | The ground between the two edges of the umbra, from sunrise to sunset, in one colour where the eclipse is total and another where it is annular. |
+| Moon in the shadow | The Moon at each contact and at the maximum, with north up and east to the left. |
+| Lunar eclipse | The places with the Moon on the horizon at each contact. The middle of the map is the longitude with the Moon overhead at the maximum. |
+
 ## Meteor showers
 
 [meteors.rs](../crates/lunario/src/meteors.rs) holds the showers that the

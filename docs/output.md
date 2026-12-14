@@ -11,7 +11,7 @@ one run. An existing file is replaced.
 
 | Extension | Holds | Hours |
 | --- | --- | --- |
-| `.pdf` | The whole calendar in Spanish: tables by subject, then every day of the year | UTC and Peru time |
+| `.pdf` | The whole calendar in Spanish: tables by subject, maps of the eclipses, then every day of the year | UTC and Peru time |
 | `.json` | The whole calendar as data | UTC |
 | `.csv` | The list of events, described in Spanish | UTC and Peru time |
 | `.ics` | The same list, for a phone or a calendar app | UTC, which the app shows in its own time zone |

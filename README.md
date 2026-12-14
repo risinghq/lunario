@@ -49,7 +49,7 @@ for event in calendar::events(&year) {
   diameter.
 - Supermoons and micromoons.
 - Solar and lunar eclipses: their kind, their maximum, the contacts of the
-  shadow, and the hours a place sees them.
+  shadow, the hours a place sees them, and maps of where they are seen.
 - Conjunctions and closest approaches between the Moon, the planets from Mercury
   to Saturn, and Aldebaran, Pollux, Regulus, Spica and Antares.
 - Conjunctions with the Sun, oppositions, and the greatest elongations of
@@ -71,3 +71,4 @@ The method follows Vera Cervantes, Fabián Vásquez and Gonzales Quevedo,
 [doi:10.15381/rif.29i1.31971](https://doi.org/10.15381/rif.29i1.31971).
 The meteor showers come from the International Meteor Organization's
 [Meteor Shower Calendar](https://www.imo.net/files/meteor-shower/cal2027.pdf).
+The coasts on the maps come from [Natural Earth](https://www.naturalearthdata.com).
