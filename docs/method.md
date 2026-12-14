@@ -80,6 +80,22 @@ kind matches, and every maximum is within 5 seconds. Gamma is within 0.0005. The
 catalogue takes a round Earth and a lower layer of air, which changes the lunar
 magnitudes by a known amount. After that correction they are within 0.002.
 
+## Meteor showers
+
+[meteors.rs](../crates/lunario/src/meteors.rs) holds the showers that the
+International Meteor Organization lists with 15 meteors per hour or more. Their
+active days, radiants and rates come from its 2027 Meteor Shower Calendar.
+
+| Term | Definition |
+| --- | --- |
+| Peak | The Sun's apparent ecliptic longitude, for the equinox of J2000, is the one the organization gives for the shower. |
+| Rate | Meteors per hour under a dark sky with the radiant overhead (ZHR). |
+| Night | The hours a place has the radiant above the horizon and the Sun's centre more than 0.833° below it, in the night closest to the peak. |
+
+[meteor_showers.rs](../crates/lunario/tests/meteor_showers.rs) compares the
+peaks with the 2026 and 2027 calendars. Every peak is on the printed day, and
+within 15 minutes of the hour where the calendar prints one.
+
 ## Agreement with the 2026 calendar
 
 [notes_2026.rs](../crates/lunario/tests/notes_2026.rs) compares the results with
@@ -99,6 +115,7 @@ the printed *Calendario Astronómico 2026*, which uses `Clock::DeltaT(73.8)`.
 | Eclipse maxima | 3 s |
 | Eclipse contacts | 4 s |
 | Radii of the Earth's shadow | 0.0005° |
+| Start of a meteor shower's night in Lima | 18 minutes |
 
 The printed calendar has wrong or missing rows among its conjunctions and
 closest approaches. The test lists each one with its corrected value, which an

@@ -40,6 +40,8 @@ $ cargo run --example year 2027
   to Saturn, and Aldebaran, Pollux, Regulus, Spica and Antares.
 - Conjunctions with the Sun, oppositions, and the greatest elongations of
   Mercury and Venus.
+- The peaks of the nine strongest meteor showers, and the hours a place can watch
+  each one.
 - The apparent position of the Sun, the Moon, the planets and those stars at
   any instant, and the angle between any two of them.
 
@@ -50,3 +52,5 @@ file.
 The method follows Vera Cervantes, Fabián Vásquez and Gonzales Quevedo,
 *Revista de Investigación de Física* 29(1), 2026,
 [doi:10.15381/rif.29i1.31971](https://doi.org/10.15381/rif.29i1.31971).
+The meteor showers come from the International Meteor Organization's
+[Meteor Shower Calendar](https://www.imo.net/files/meteor-shower/cal2027.pdf).
