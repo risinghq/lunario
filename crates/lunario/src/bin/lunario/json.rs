@@ -92,6 +92,7 @@ fn details(year: &Year, phenomenon: &Phenomenon) -> (&'static str, Value) {
             "aphelion",
             json!({ "distance_au": rounded(apsis.distance_km / AU_KM, 9) }),
         ),
+        Phenomenon::OverheadSun(_) => ("overhead_sun", json!({})),
         Phenomenon::MoonPhase(phase) => (
             "moon_phase",
             json!({

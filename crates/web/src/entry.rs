@@ -73,6 +73,7 @@ fn describe(phenomenon: &Phenomenon) -> (&'static str, Details) {
         Phenomenon::Perihelion(apsis) | Phenomenon::Aphelion(apsis) => {
             ("earth_apsis", at_distance(apsis.distance_km))
         }
+        Phenomenon::OverheadSun(_) => ("overhead_sun", none),
         Phenomenon::MoonPhase(phase) => (
             "moon_phase",
             Details {

@@ -31,6 +31,7 @@ pub mod spanish;
 mod star;
 pub mod sun;
 mod time;
+pub mod topic;
 mod vector;
 
 pub use observer::Place;
