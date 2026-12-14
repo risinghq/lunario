@@ -1,6 +1,12 @@
 //! Eclipses of the Sun and the Moon: their kind, their maximum, the contacts of
 //! the shadow, and whether a place sees them.
 
+mod ground;
+
+pub use ground::{Central, Greatest};
+
+use ground::Discs;
+
 use crate::observer::{EARTH_FLATTENING, EARTH_RADIUS_KM, Observer, Place};
 use crate::position::{Body, apparent_vector, position};
 use crate::search::{angle_zeros, crossing, minima};
@@ -104,12 +110,8 @@ impl SolarEclipse {
     pub fn visible_from(&self, place: Place, clock: Clock) -> bool {
         self.penumbra.touching.samples().any(|t| {
             let observer = Observer::new(place, clock, t);
-            let sun = observer.sight(Body::Sun);
-            let moon = observer.sight(Body::Moon);
-            let touching = (SUN_RADIUS_KM / length(sun)).asin()
-                + (MOON_RADIUS * EARTH_RADIUS_KM / length(moon)).asin();
 
-            observer.sees(sun) && angle_between(unit(sun), unit(moon)) < touching
+            observer.sees(observer.sight(Body::Sun)) && Discs::seen_by(&observer).covered() > 0.0
         })
     }
 }
@@ -124,6 +126,15 @@ impl LunarEclipse {
             let observer = Observer::new(place, clock, t);
             observer.sees(observer.sight(Body::Moon))
         })
+    }
+
+    /// The place with the Moon overhead at the maximum.
+    pub fn zenith(&self, clock: Clock) -> Place {
+        Place::under(
+            apparent_vector(Body::Moon, self.maximum),
+            clock,
+            self.maximum,
+        )
     }
 }
 
@@ -163,6 +174,8 @@ impl Span {
 
 /// The line from the Sun's centre through the Moon's.
 struct ShadowAxis {
+    /// Unit vector away from the Sun.
+    direction: Vector,
     sun_to_moon_km: f64,
     /// Along the axis from the Moon to its point closest to the Earth's centre.
     moon_distance: f64,
@@ -178,6 +191,7 @@ impl ShadowAxis {
         let moon_distance = -dot(moon, direction);
 
         Self {
+            direction,
             sun_to_moon_km: length(path),
             moon_distance,
             closest: add(moon, scale(direction, moon_distance)),

@@ -94,13 +94,15 @@ pub fn distance_km(body: Body, t: Instant) -> f64 {
     length(subtract(barycentric(body, t), earth(t).position))
 }
 
-/// Vector in km from the Earth's centre to where a body appears, on the ICRS
-/// axes.
+/// Vector in km from the Earth's centre to where a body appears, against the true
+/// equator and equinox of date.
 pub(crate) fn apparent_vector(body: Body, t: Instant) -> Vector {
-    scale(
+    let direction = rotate(
+        Orientation::at(t).from_icrs,
         apparent_direction(body.into(), t),
-        radiated_distance_km(body, t),
-    )
+    );
+
+    scale(direction, length(light_path(body, t, earth(t).position)))
 }
 
 /// Apparent ecliptic longitude of a body against the equinox of J2000, which
@@ -109,11 +111,6 @@ pub(crate) fn j2000_longitude(body: Body, t: Instant) -> f64 {
     let [x, y, z] = apparent_direction(body.into(), t);
 
     (y * J2000_OBLIQUITY.cos() + z * J2000_OBLIQUITY.sin()).atan2(x)
-}
-
-/// Distance that the light seen at one instant has travelled from a body.
-pub(crate) fn radiated_distance_km(body: Body, t: Instant) -> f64 {
-    length(light_path(body, t, earth(t).position))
 }
 
 /// Unit vector to where an object appears, on the ICRS axes.
@@ -174,16 +171,32 @@ fn aberrate(direction: Vector, t: Instant, observer: State) -> Vector {
     ab(&direction, &velocity, sun_distance / AU_KM, inverse_lorentz)
 }
 
+/// How the Earth's true equator and equinox lie at one instant.
+struct Orientation {
+    from_icrs: [Vector; 3],
+    obliquity: f64,
+}
+
+impl Orientation {
+    fn at(t: Instant) -> Self {
+        let (gamma, phi, psi, mean_obliquity) = pfw06(J2000_JD, t.days());
+        let (nutation_longitude, nutation_obliquity) = nut06a(J2000_JD, t.days());
+        let obliquity = mean_obliquity + nutation_obliquity;
+
+        Self {
+            from_icrs: fw2m(gamma, phi, psi + nutation_longitude, obliquity),
+            obliquity,
+        }
+    }
+}
+
 /// Turn an ICRS direction to the equator and equinox of date.
 fn of_date(direction: Vector, t: Instant) -> Position {
-    let (gamma, phi, psi, mean_obliquity) = pfw06(J2000_JD, t.days());
-    let (nutation_longitude, nutation_obliquity) = nut06a(J2000_JD, t.days());
-    let obliquity = mean_obliquity + nutation_obliquity;
-
-    let [x, y, z] = rotate(
-        fw2m(gamma, phi, psi + nutation_longitude, obliquity),
-        direction,
-    );
+    let Orientation {
+        from_icrs,
+        obliquity,
+    } = Orientation::at(t);
+    let [x, y, z] = rotate(from_icrs, direction);
     let ecliptic_y = y * obliquity.cos() + z * obliquity.sin();
 
     Position {
