@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { canDownload, download } from "./actions";
+  import { canAdd } from "./actions";
+  import { adding } from "./adding.svelte";
+  import AddDialog from "./AddDialog.svelte";
   import { calendar } from "./calendar.svelte";
   import EventList from "./EventList.svelte";
   import Explorer from "./Explorer.svelte";
@@ -33,9 +35,9 @@
 
   <section class="close">
     <h2>{text.closeTitle}</h2>
-    <p>{text.downloadNote}</p>
-    <button class="primary" disabled={!canDownload()} onclick={download}
-      >{text.download}</button
+    <p>{text.closeLead}</p>
+    <button class="primary" disabled={!canAdd()} onclick={() => adding.show()}
+      >{text.add}</button
     >
   </section>
 </main>
@@ -44,3 +46,5 @@
   <p><b>lunario</b> {text.tagline}</p>
   <a href={SOURCE}>{text.source}</a>
 </footer>
+
+<AddDialog />

@@ -76,23 +76,6 @@ export function nearest(
   return best;
 }
 
-/** Cities by the start of their name, then by the start of a later word. */
-export function search(places: Place[], query: string, limit = 8): Place[] {
-  const wanted = fold(query.trim());
-  if (!wanted) return places.slice(0, limit);
-
-  const first: Place[] = [];
-  const later: Place[] = [];
-  for (const place of places) {
-    const names = [fold(place.name.en), fold(place.name.es)];
-    if (names.some((name) => name.startsWith(wanted))) first.push(place);
-    else if (names.some((name) => name.includes(` ${wanted}`)))
-      later.push(place);
-    if (first.length === limit) break;
-  }
-  return [...first, ...later].slice(0, limit);
-}
-
 const countries: Record<Lang, Intl.DisplayNames> = {
   es: new Intl.DisplayNames("es", { type: "region" }),
   en: new Intl.DisplayNames("en", { type: "region" }),
@@ -100,3 +83,48 @@ const countries: Record<Lang, Intl.DisplayNames> = {
 
 export const countryOf = (place: Place, lang: Lang) =>
   countries[lang].of(place.country) ?? place.country;
+
+/** Most places one country takes in an answer, so city names still show. */
+const OF_COUNTRY = 5;
+
+/**
+ * The country the query names: the one with that whole name, else the only one
+ * whose name it begins. "san" begins several, so it names none.
+ */
+function countryNamed(places: Place[], wanted: string) {
+  const begun = new Set<string>();
+  for (const code of new Set(places.map((place) => place.country))) {
+    for (const lang of ["es", "en"] as const) {
+      const name = fold(countries[lang].of(code) ?? code);
+      if (name === wanted) return { code, whole: true };
+      if (name.startsWith(wanted)) begun.add(code);
+    }
+  }
+  const [code, ...others] = begun;
+  return code && !others.length ? { code, whole: false } : undefined;
+}
+
+/**
+ * The largest cities of the country the query names, then cities by the start of
+ * their name, then by the start of a later word.
+ */
+export function search(places: Place[], query: string, limit = 8): Place[] {
+  const wanted = fold(query.trim());
+  if (!wanted) return places.slice(0, limit);
+
+  const country = countryNamed(places, wanted);
+  const room = country?.whole ? limit : OF_COUNTRY;
+
+  const inside: Place[] = [];
+  const first: Place[] = [];
+  const later: Place[] = [];
+  for (const place of places) {
+    const names = [fold(place.name.en), fold(place.name.es)];
+    if (inside.length < room && place.country === country?.code)
+      inside.push(place);
+    else if (names.some((name) => name.startsWith(wanted))) first.push(place);
+    else if (names.some((name) => name.includes(` ${wanted}`)))
+      later.push(place);
+  }
+  return [...inside, ...first, ...later].slice(0, limit);
+}

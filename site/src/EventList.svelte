@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { canDownload, download, reveal } from "./actions";
+  import { canAdd, reveal } from "./actions";
+  import { adding } from "./adding.svelte";
   import { calendar } from "./calendar.svelte";
   import { categories, categoryOf, isDateOnly, type Event } from "./events";
   import { dayIn, monthName, time, weekday } from "./format";
@@ -170,9 +171,8 @@
       </p>
       <button
         class="soft"
-        disabled={!canDownload()}
-        title={text.downloadNote}
-        onclick={download}>{text.download}</button
+        disabled={!canAdd()}
+        onclick={() => adding.show()}>{text.add}</button
       >
     </div>
   </div>

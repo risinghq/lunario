@@ -1,8 +1,6 @@
 // An iCalendar file (RFC 5545) with the events of a list.
 
-import type { Event, Lang, Sighting } from "./events";
-import type { Place } from "./place";
-import { advice } from "./text";
+import type { Entry } from "./gcal";
 
 const LINE_BYTES = 75;
 
@@ -10,7 +8,7 @@ const stamp = (instant: number) =>
   new Date(instant).toISOString().replace(/[-:]|\.\d{3}/g, "");
 
 const escape = (value: string) =>
-  value.replace(/[\;,]/g, "\\$&").replaceAll("\n", "\\n");
+  value.replace(/[\\;,]/g, "\\$&").replaceAll("\n", "\\n");
 
 /** Breaks a line at 75 bytes, never inside a character. */
 function fold(line: string): string {
@@ -29,21 +27,17 @@ function fold(line: string): string {
   return folded;
 }
 
-/** An event lasts as long as the place sees it, or marks its instant. */
-export function calendarFile(
-  entries: { event: Event; sighting: Sighting | null }[],
-  place: Place,
-  lang: Lang,
-): string {
+export function calendarFile(entries: Entry[]): string {
   const now = stamp(Date.now());
-  const lines = entries.flatMap(({ event, sighting }) => [
+  const lines = entries.flatMap(({ uid, start, end, title, details }) => [
     "BEGIN:VEVENT",
-    `UID:${event.id}@lunario.rising.sh`,
+    `UID:${uid}`,
     `DTSTAMP:${now}`,
-    `DTSTART:${stamp(sighting?.start ?? event.at)}`,
-    ...(sighting ? [`DTEND:${stamp(sighting.end)}`] : []),
-    `SUMMARY:${escape(event.title[lang])}`,
-    `DESCRIPTION:${escape(advice(event, sighting, place, lang))}`,
+    `DTSTART:${stamp(start)}`,
+    // An end has to come after its start; an instant has none.
+    ...(end > start ? [`DTEND:${stamp(end)}`] : []),
+    `SUMMARY:${escape(title)}`,
+    `DESCRIPTION:${escape(details)}`,
     "TRANSP:TRANSPARENT",
     "END:VEVENT",
   ]);

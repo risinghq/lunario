@@ -3,3 +3,4 @@
 /site/src/wasm/
 /site/node_modules/
 /site/dist/
+/site/public/pdf/
