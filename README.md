@@ -7,6 +7,9 @@ readers in Peru, and JSON, CSV and iCalendar files. It is a command and a Rust
 library. JPL's DE440 ephemeris and the fonts are built in, so it needs no
 download and no network.
 
+The [site](https://opensource.rising.sh/lunario) shows the calendar of any city,
+in Spanish or English, on a globe, a map of the solar system and a year view.
+
 ## Install
 
 ```bash
@@ -70,7 +73,8 @@ The library names each event in Spanish and in English.
 - [docs/output.md](docs/output.md): the files the command writes.
 - [docs/method.md](docs/method.md): how each event is defined, and how the
   results were checked.
-- [docs/development.md](docs/development.md): the checks and the ephemeris file.
+- [docs/development.md](docs/development.md): the checks, the site and the data
+  files.
 
 The method follows Vera Cervantes, Fabián Vásquez and Gonzales Quevedo,
 *Revista de Investigación de Física* 29(1), 2026,
