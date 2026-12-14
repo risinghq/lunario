@@ -22,7 +22,8 @@
 
   function open() {
     calendar.select(event);
-    void goto(calendar.href("/explore"));
+    // Also on the first page: it scrolls up to the drawing.
+    void goto(calendar.href("/"));
   }
 </script>
 

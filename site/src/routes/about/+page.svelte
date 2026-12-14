@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Questions from "../../Questions.svelte";
+  import About from "../../About.svelte";
 </script>
 
-<Questions />
+<About />

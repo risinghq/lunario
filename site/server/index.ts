@@ -3,6 +3,9 @@
 //
 //   /lunario/calendar.ics?at=-12.04,-77.03&zone=America/Lima&city=Lima
 //     &lang=es&topics=eclipses,meteors
+//
+// It also answers where a connection is, to pick the first city of a visit, and
+// sends the explorer's old address to the first page.
 
 // Wrangler gives a .wasm import as its compiled module.
 import wasm from "../src/wasm/lunario_bg.wasm";
@@ -13,6 +16,7 @@ interface Context {
 }
 
 const PATH = "/lunario/calendar.ics";
+const HERE = "/lunario/here";
 /** Calendar apps ask again every few hours; the events rarely change. */
 const MAX_AGE = 12 * 60 * 60;
 const CITY_LIMIT = 80;
@@ -111,8 +115,22 @@ function write(wanted: Wanted, year: number): string {
   }
 }
 
+/** Cloudflare's guess from the address, absent in some places. */
+function here(request: Request): Response {
+  const { latitude, longitude } =
+    (request as { cf?: { latitude?: string; longitude?: string } }).cf ?? {};
+  return Response.json(
+    { latitude, longitude },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
+}
+
 async function serve(request: Request, context: Context): Promise<Response> {
   const url = new URL(request.url);
+  if (url.pathname === HERE) return here(request);
+  // The explorer was a page of its own; shared links still point there.
+  if (/^\/lunario\/explore\/?$/.test(url.pathname))
+    return Response.redirect(`${url.origin}/lunario/${url.search}`, 301);
   if (url.pathname !== PATH) return new Response("Not found", { status: 404 });
   if (request.method !== "GET" && request.method !== "HEAD")
     return new Response("Method not allowed", {

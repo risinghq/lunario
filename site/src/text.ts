@@ -44,15 +44,9 @@ export const objectNames: Record<Lang, Record<string, string>> = {
 const es = {
   title: "Calendario astronómico",
   tagline: "El cielo de tu ciudad, fecha por fecha.",
-  nav: { explore: "Explorar", dates: "Fechas", questions: "Preguntas" },
+  nav: { explore: "Explorar", dates: "Fechas", about: "Acerca de" },
   add: "Agregar a tu calendario",
-  heroTitle: (place?: string) =>
-    place
-      ? `El cielo de ${place}, fecha por fecha.`
-      : "Tu cielo, fecha por fecha.",
-  heroSub: (year: number) =>
-    `Eclipses, lluvias de meteoros, lunas y planetas de ${year}. Elige tu ciudad y mira cuándo salir y hacia dónde mirar.`,
-  next: "Lo que sigue",
+  skyTitle: (place?: string) => (place ? `El cielo de ${place}` : "Tu cielo"),
   comingUp: "Lo que viene",
   allDates: "Ver todas las fechas",
   eventsTitle: (year: number) => `Todo lo que pasa en ${year}`,
@@ -60,7 +54,8 @@ const es = {
     `Toca una fecha para verla en el dibujo. Las horas son las de ${place}.`,
   previousEvent: "Evento anterior",
   nextEvent: "Evento siguiente",
-  questionsTitle: "Preguntas",
+  aboutTitle: "Acerca de lunario",
+  sourcesTitle: "Fuentes",
   questions: [
     [
       "¿Qué tan exacto es?",
@@ -78,9 +73,12 @@ const es = {
       "¿Puedo ponerlo en mi calendario?",
       "Sí. Elige tu ciudad y lo que quieres ver, y suscríbete desde Google Calendar, Apple u Outlook. No pide cuenta ni inicio de sesión.",
     ],
+    [
+      "¿Cómo sabe mi ciudad?",
+      "En la primera visita usa la ubicación aproximada de tu conexión. Si eliges otra ciudad, tu navegador la recuerda.",
+    ],
   ] as [string, string][],
   methodLink: "Cómo se calcula",
-  closeTitle: "Que no se te pase el próximo.",
   otherLanguage: "English",
   place: "Lugar",
   searchPlace: "Busca una ciudad",
@@ -120,8 +118,6 @@ const es = {
   fileNote: "Una copia fija de este año y el siguiente, sin actualizaciones.",
   almanac: (year: number) => `Descargar el almanaque ${year} (PDF)`,
   almanacNote: "El año completo para imprimir, calculado para Perú.",
-  closeLead:
-    "Suscríbete y las fechas llegan solas a Google Calendar, Apple u Outlook.",
   loading: "Descargando las posiciones de los planetas",
   computing: "Calculando el año",
   failed: "No se pudo cargar el calendario.",
@@ -177,13 +173,9 @@ const es = {
 const en: typeof es = {
   title: "Astronomical calendar",
   tagline: "The sky over your city, date by date.",
-  nav: { explore: "Explore", dates: "All dates", questions: "Questions" },
+  nav: { explore: "Explore", dates: "All dates", about: "About" },
   add: "Add to calendar",
-  heroTitle: (place) =>
-    place ? `The sky over ${place}, date by date.` : "Your sky, date by date.",
-  heroSub: (year) =>
-    `Eclipses, meteor showers, moons and planets in ${year}. Pick your city and see when to go out, and where to look.`,
-  next: "Next",
+  skyTitle: (place) => (place ? `The sky over ${place}` : "Your sky"),
   comingUp: "Coming up",
   allDates: "All dates",
   eventsTitle: (year) => `Everything in ${year}`,
@@ -191,7 +183,8 @@ const en: typeof es = {
     `Tap a date to see it in the drawing. Times are local to ${place}.`,
   previousEvent: "Previous event",
   nextEvent: "Next event",
-  questionsTitle: "Questions",
+  aboutTitle: "About lunario",
+  sourcesTitle: "Sources",
   questions: [
     [
       "How exact is it?",
@@ -209,9 +202,12 @@ const en: typeof es = {
       "Can I put it in my calendar?",
       "Yes. Pick your city and what you want to see, then subscribe from Google Calendar, Apple or Outlook. No account and no sign-in.",
     ],
+    [
+      "How does it know my city?",
+      "On the first visit it uses the approximate location of your connection. If you pick another city, your browser remembers it.",
+    ],
   ],
   methodLink: "How it is computed",
-  closeTitle: "Don't miss the next one.",
   otherLanguage: "Español",
   place: "Place",
   searchPlace: "Search for a city",
@@ -251,8 +247,6 @@ const en: typeof es = {
   fileNote: "A fixed copy of this year and the next, with no updates.",
   almanac: (year) => `Download the ${year} almanac (PDF)`,
   almanacNote: "The whole year to print, in Spanish, computed for Peru.",
-  closeLead:
-    "Subscribe and the dates arrive by themselves in Google Calendar, Apple or Outlook.",
   loading: "Downloading the positions of the planets",
   computing: "Computing the year",
   failed: "The calendar did not load.",
