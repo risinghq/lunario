@@ -1,11 +1,13 @@
 <script lang="ts">
-  import { canAdd, reveal } from "./actions";
+  import { canAdd } from "./actions";
   import { adding } from "./adding.svelte";
   import { calendar } from "./calendar.svelte";
+  import EventRow from "./EventRow.svelte";
   import { categories, type Event } from "./events";
-  import { dayIn, monthName, time, weekday } from "./format";
+  import { dayIn, monthName } from "./format";
   import Glyph from "./Glyph.svelte";
-  import { hours } from "./text";
+  import Waiting from "./Waiting.svelte";
+  import Where from "./Where.svelte";
 
   let tabs = $state<HTMLElement>();
 
@@ -50,15 +52,6 @@
     months.find(({ key }) => key === opened) ?? months[0],
   );
 
-  function seen(event: Event): string {
-    const { place, lang } = calendar;
-    const sighting = calendar.sighting(event);
-    // The line is there before the answer, so the list does not jump.
-    if (sighting === undefined || !place) return " ";
-    if (sighting === null) return text.unseen;
-    return text.seen(hours(event, sighting, place, lang));
-  }
-
   // Only the month strip scrolls: the page stays where the reader left it.
   $effect(() => {
     void current;
@@ -73,10 +66,11 @@
   });
 </script>
 
-<section class="events" id="dates">
+<section class="events">
   <div class="section-head">
-    <h2>{text.eventsTitle(calendar.year)}</h2>
+    <h1>{text.eventsTitle(calendar.year)}</h1>
     <p>{text.eventsLead(calendar.place?.name[calendar.lang] ?? "…")}</p>
+    <Where />
   </div>
 
   <div class="frame">
@@ -109,23 +103,8 @@
       {/each}
     </div>
 
-    {#if calendar.status === "failed"}
-      <div class="message">
-        <p>{text.failedHint}</p>
-        <button class="primary" onclick={() => location.reload()}
-          >{text.retry}</button
-        >
-      </div>
-    {:else if !calendar.events.length}
-      <div class="message">
-        <p role="status">
-          {calendar.status === "loading" ? text.loading : text.computing}
-        </p>
-        <progress
-          aria-label={text.loading}
-          value={calendar.status === "loading" ? calendar.progress : undefined}
-        ></progress>
-      </div>
+    {#if calendar.status === "failed" || !calendar.events.length}
+      <Waiting />
     {:else if !current}
       <div class="message">
         <p>{text.noEvents}</p>
@@ -134,33 +113,10 @@
         >
       </div>
     {:else}
-      <h3 class="month-title">{current.name}</h3>
+      <h2 class="month-title">{current.name}</h2>
       <ul class="rows">
         {#each current.events as event (event.id)}
-          <li>
-            <button
-              id={event.id}
-              class="row"
-              aria-current={event === calendar.selected || undefined}
-              onclick={() => {
-                calendar.select(event);
-                reveal();
-              }}
-            >
-              <span class="row-day">
-                <b>{dayIn(event.at, zone).day}</b>
-                <span>{weekday(event.at, calendar.lang, zone)}</span>
-              </span>
-              <span class="row-title">
-                {event.title[calendar.lang]}
-                {#if !event.dateOnly}<small>{seen(event)}</small>{/if}
-              </span>
-              <span class="row-time">
-                {time(event.at, calendar.lang, zone)}
-                <Glyph category={event.category} />
-              </span>
-            </button>
-          </li>
+          <li><EventRow {event} /></li>
         {/each}
       </ul>
     {/if}

@@ -53,6 +53,8 @@ const es = {
   heroSub: (year: number) =>
     `Eclipses, lluvias de meteoros, lunas y planetas de ${year}. Elige tu ciudad y mira cuándo salir y hacia dónde mirar.`,
   next: "Lo que sigue",
+  comingUp: "Lo que viene",
+  allDates: "Ver todas las fechas",
   eventsTitle: (year: number) => `Todo lo que pasa en ${year}`,
   eventsLead: (place: string) =>
     `Toca una fecha para verla en el dibujo. Las horas son las de ${place}.`,
@@ -180,6 +182,8 @@ const en: typeof es = {
   heroSub: (year) =>
     `Eclipses, meteor showers, moons and planets in ${year}. Pick your city and see when to go out, and where to look.`,
   next: "Next",
+  comingUp: "Coming up",
+  allDates: "All dates",
   eventsTitle: (year) => `Everything in ${year}`,
   eventsLead: (place) =>
     `Tap a date to see it in the drawing. Times are local to ${place}.`,

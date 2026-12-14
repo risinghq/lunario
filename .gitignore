@@ -5,3 +5,4 @@
 /site/dist/
 /site/public/pdf/
 /site/.wrangler/
+/site/.svelte-kit/
