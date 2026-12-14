@@ -2,8 +2,8 @@
 //! are in `tests/data`. Its hours follow UT with Terrestrial Time 73.8 s ahead,
 //! rounded to the minute.
 
-use lunario::eclipses::{self, LunarKind, SolarKind, Span};
-use lunario::{AU_KM, Body, Clock, Instant, Object, Place, Star, Year, moon, planets, sun};
+use lunario::eclipses::{self, LunarKind, SolarKind};
+use lunario::{AU_KM, Body, Clock, Instant, Object, Place, Span, Star, Year, moon, planets, sun};
 
 const CLOCK: Clock = Clock::DeltaT(73.8);
 const MINUTE: f64 = 60.0;

@@ -14,6 +14,7 @@
 
 pub mod eclipses;
 mod ephemeris;
+pub mod meteors;
 pub mod moon;
 mod observer;
 pub mod planets;
@@ -27,4 +28,4 @@ mod vector;
 pub use observer::Place;
 pub use position::{AU_KM, Body, Object, Position, distance_km, position, separation};
 pub use star::Star;
-pub use time::{Clock, DateTime, Instant, Year, YearOutOfRange};
+pub use time::{Clock, DateTime, Instant, Span, Year, YearOutOfRange};

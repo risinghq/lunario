@@ -1,4 +1,4 @@
-use std::f64::consts::TAU;
+use std::f64::consts::{PI, TAU};
 
 use sofars::astro::{ab, ldsun};
 use sofars::pnp::{fw2m, nut06a, pfw06};
@@ -11,6 +11,8 @@ use crate::vector::{Vector, add, angle_between, dot, length, rotate, scale, subt
 /// The astronomical unit in km.
 pub const AU_KM: f64 = 149_597_870.7;
 const LIGHT_KM_PER_SECOND: f64 = 299_792.458;
+/// Angle between the equator and the ecliptic at J2000, 84381.406″, in radians.
+const J2000_OBLIQUITY: f64 = 84_381.406 / 3_600.0 * PI / 180.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Body {
@@ -99,6 +101,14 @@ pub(crate) fn apparent_vector(body: Body, t: Instant) -> Vector {
         apparent_direction(body.into(), t),
         radiated_distance_km(body, t),
     )
+}
+
+/// Apparent ecliptic longitude of a body against the equinox of J2000, which
+/// does not move with the years as the one in [`Position`] does.
+pub(crate) fn j2000_longitude(body: Body, t: Instant) -> f64 {
+    let [x, y, z] = apparent_direction(body.into(), t);
+
+    (y * J2000_OBLIQUITY.cos() + z * J2000_OBLIQUITY.sin()).atan2(x)
 }
 
 /// Distance that the light seen at one instant has travelled from a body.

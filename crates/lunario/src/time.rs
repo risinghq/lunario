@@ -37,6 +37,23 @@ impl Instant {
     }
 }
 
+/// The time from one instant to a later one.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Span {
+    pub start: Instant,
+    pub end: Instant,
+}
+
+impl Span {
+    pub fn seconds(&self) -> f64 {
+        self.end.0 - self.start.0
+    }
+
+    pub(crate) fn middle(&self) -> Instant {
+        self.start.plus(self.seconds() / 2.0)
+    }
+}
+
 /// The scale that calendar dates and hours are read in.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Clock {

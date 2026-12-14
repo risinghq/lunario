@@ -57,7 +57,12 @@ impl Observer {
     /// Whether the centre of what is seen along `sight` is above the horizon,
     /// without refraction.
     pub fn sees(&self, sight: Vector) -> bool {
-        dot(unit(sight), self.zenith) > 0.0
+        self.altitude(sight) > 0.0
+    }
+
+    /// Angle above the horizon of what is seen along `sight`, without refraction.
+    pub fn altitude(&self, sight: Vector) -> f64 {
+        dot(unit(sight), self.zenith).asin()
     }
 }
 
@@ -66,7 +71,8 @@ pub fn sidereal_time(clock: Clock, t: Instant) -> f64 {
     gst06a(J2000_JD, clock.seconds(t) / DAY, J2000_JD, t.days()).rem_euclid(TAU)
 }
 
-fn direction(longitude: f64, latitude: f64) -> Vector {
+/// Unit vector to a point of a sphere.
+pub fn direction(longitude: f64, latitude: f64) -> Vector {
     [
         latitude.cos() * longitude.cos(),
         latitude.cos() * longitude.sin(),

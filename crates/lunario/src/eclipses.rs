@@ -4,7 +4,7 @@
 use crate::observer::{EARTH_FLATTENING, EARTH_RADIUS_KM, Observer, Place};
 use crate::position::{Body, apparent_vector, position};
 use crate::search::{angle_zeros, crossing, minima};
-use crate::time::{Clock, DAY, HOUR, Instant, Year};
+use crate::time::{Clock, DAY, HOUR, Instant, Span, Year};
 use crate::vector::{Vector, add, angle_between, dot, length, scale, subtract, unit};
 
 const SUN_RADIUS_KM: f64 = 696_000.0;
@@ -34,13 +34,6 @@ pub enum LunarKind {
     Penumbral,
     Partial,
     Total,
-}
-
-/// The time between two contacts.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Span {
-    pub start: Instant,
-    pub end: Instant,
 }
 
 /// When one shadow touches its target.
@@ -146,10 +139,6 @@ impl Contacts {
 }
 
 impl Span {
-    pub fn seconds(&self) -> f64 {
-        self.end.0 - self.start.0
-    }
-
     /// The instants around `maximum` while `gap` is negative.
     fn around(maximum: Instant, gap: impl Fn(Instant) -> f64) -> Option<Self> {
         if gap(maximum) >= 0.0 {
