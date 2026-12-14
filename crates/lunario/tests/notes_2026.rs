@@ -256,6 +256,60 @@ fn the_solar_eclipses_match() {
 }
 
 #[test]
+fn the_greatest_eclipse_is_seen_from_the_printed_place() {
+    // The place, then the Sun's altitude and azimuth, in degrees. Then the width
+    // of the path in km and the duration in seconds.
+    let expected = [
+        ["-64:43.1", "+86:44.4", "12.3", "268.3", "616.2", "139.6"],
+        ["+65:13.4", "-25:13.7", "25.8", "248.4", "294", "138.2"],
+    ];
+
+    for (eclipse, row) in eclipses::solar(&year()).iter().zip(expected) {
+        let greatest = eclipse.greatest(CLOCK);
+        let central = greatest.central.unwrap();
+        let printed = |column: usize| row[column].parse().unwrap();
+        // `sexagesimal` expects seconds.
+        let place = |column: usize| sexagesimal(&format!("{}:0", row[column]));
+
+        for (what, actual, expected, tolerance) in [
+            (
+                "latitude",
+                greatest.place.latitude.to_degrees(),
+                place(0),
+                0.005,
+            ),
+            (
+                "longitude",
+                greatest.place.longitude.to_degrees(),
+                place(1),
+                0.015,
+            ),
+            (
+                "altitude",
+                greatest.sun_altitude.to_degrees(),
+                printed(2),
+                0.1,
+            ),
+            (
+                "azimuth",
+                greatest.sun_azimuth.to_degrees(),
+                printed(3),
+                0.1,
+            ),
+            (
+                "path width",
+                central.path_width_km.unwrap(),
+                printed(4),
+                3.5,
+            ),
+            ("duration", central.inside.seconds(), printed(5), 0.2),
+        ] {
+            assert_near(what, actual, expected, tolerance);
+        }
+    }
+}
+
+#[test]
 fn the_lunar_eclipses_match() {
     let [march, august] = eclipses::lunar(&year())[..] else {
         panic!("2026 has two lunar eclipses");
