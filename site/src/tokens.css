@@ -1,0 +1,30 @@
+/* What the calendar adds to the shared theme. */
+:root {
+  --accent-hue: 285;
+  --tint: 1;
+  --hue: 275;
+
+  --panel-width: 25rem;
+  --glyph: 1rem;
+
+  /* The globe */
+  --ocean: light-dark(oklch(0.93 0.02 240), oklch(0.36 0.04 255));
+  --land: light-dark(oklch(0.83 0.035 130), oklch(0.52 0.045 150));
+  --map-line: light-dark(oklch(0.62 0.03 180), oklch(0.72 0.03 180));
+  --night: light-dark(oklch(0.42 0.05 265), oklch(0.17 0.03 265));
+  --seen: light-dark(oklch(0.6 0.19 285), oklch(0.75 0.16 285));
+  --umbra: oklch(0.15 0.02 285);
+
+  /* The objects */
+  --sun: light-dark(oklch(0.76 0.16 75), oklch(0.86 0.15 85));
+  --moon: light-dark(oklch(0.66 0.015 260), oklch(0.88 0.01 260));
+  --earth: light-dark(oklch(0.55 0.13 245), oklch(0.7 0.12 240));
+  --mercury: light-dark(oklch(0.56 0.02 60), oklch(0.74 0.02 60));
+  --venus: light-dark(oklch(0.68 0.1 85), oklch(0.87 0.08 90));
+  --mars: light-dark(oklch(0.56 0.16 35), oklch(0.69 0.15 38));
+  --jupiter: light-dark(oklch(0.62 0.08 60), oklch(0.79 0.07 65));
+  --saturn: light-dark(oklch(0.66 0.09 90), oklch(0.84 0.08 95));
+  --uranus: light-dark(oklch(0.62 0.08 205), oklch(0.82 0.07 205));
+  --neptune: light-dark(oklch(0.5 0.14 260), oklch(0.69 0.12 260));
+  --star: light-dark(oklch(0.5 0.08 265), oklch(0.9 0.04 265));
+}

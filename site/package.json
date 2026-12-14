@@ -1,0 +1,35 @@
+{
+  "name": "lunario-site",
+  "private": true,
+  "homepage": "https://opensource.rising.sh/lunario",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --fail-on-warnings",
+    "places": "bun tools/places.ts",
+    "deploy": "wrangler deploy -c wrangler.jsonc"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@types/bun": "^1.4.5",
+    "@types/three": "^0.187.0",
+    "@types/topojson-client": "^3.1.5",
+    "lightningcss": "^1.33.0",
+    "svelte": "^5.61.0",
+    "svelte-check": "^4.8.0",
+    "typescript": "^6",
+    "vite": "^8.4.3",
+    "wrangler": "^4.173.1"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@risinghq/ui": "^0.0.7",
+    "@ui-sdk/core": "0.1.0-beta.25",
+    "three": "^0.187.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  }
+}
