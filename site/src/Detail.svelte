@@ -1,6 +1,5 @@
 <script lang="ts">
   import { calendar } from "./calendar.svelte";
-  import { categoryOf, isDateOnly } from "./events";
   import { angle, longDate, number, offset, time } from "./format";
   import Glyph from "./Glyph.svelte";
   import { advice } from "./text";
@@ -10,7 +9,7 @@
   const zone = $derived(calendar.place?.zone ?? "UTC");
   const sighting = $derived(event && calendar.sighting(event));
   const isWaiting = $derived(
-    !!event && sighting === undefined && !isDateOnly(event),
+    !!event && sighting === undefined && !event.dateOnly,
   );
 
   const facts = $derived.by(() => {
@@ -66,8 +65,8 @@
 
   {#if event}
     <p class="detail-kind">
-      <Glyph category={categoryOf(event)} />
-      {text.categories[categoryOf(event)]}
+      <Glyph category={event.category} />
+      {text.categories[event.category]}
     </p>
     <h2>{event.title[lang]}</h2>
     <p class="date">{longDate(event.at, lang, zone)}</p>

@@ -10,8 +10,15 @@ use crate::{ends, milliseconds};
 
 #[derive(Serialize)]
 pub struct Entry {
+    id: String,
     at: f64,
     kind: &'static str,
+    category: String,
+    /// Absent for an event that repeats another one, which a page leaves out.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    topic: Option<&'static str>,
+    #[serde(rename = "dateOnly")]
+    date_only: bool,
     title: Title,
     objects: Vec<String>,
     /// The first and the last contact anywhere on the Earth.
@@ -49,74 +56,58 @@ struct Details {
 
 impl Entry {
     pub fn new(event: &Event, year: &Year) -> Self {
-        let (kind, details) = describe(&event.phenomenon);
-
         Self {
+            id: event.id(year),
             at: milliseconds(event.instant),
-            kind,
+            kind: event.phenomenon.kind(),
+            category: name(event.phenomenon.category()),
+            topic: event.phenomenon.topic().map(|topic| topic.slug()),
+            date_only: event.phenomenon.is_date_only(),
             title: Title {
                 es: spanish::title(event, year),
                 en: english::title(event, year),
             },
             objects: event.phenomenon.objects().into_iter().map(name).collect(),
             span: span(&event.phenomenon).map(ends),
-            details,
+            details: describe(&event.phenomenon),
         }
     }
 }
 
-fn describe(phenomenon: &Phenomenon) -> (&'static str, Details) {
-    let none = Details::default();
-
+fn describe(phenomenon: &Phenomenon) -> Details {
     match phenomenon {
-        Phenomenon::Season(_) => ("season", none),
+        Phenomenon::Season(_)
+        | Phenomenon::OverheadSun(_)
+        | Phenomenon::Occultation(_)
+        | Phenomenon::Opposition { .. } => Details::default(),
         Phenomenon::Perihelion(apsis) | Phenomenon::Aphelion(apsis) => {
-            ("earth_apsis", at_distance(apsis.distance_km))
+            at_distance(apsis.distance_km)
         }
-        Phenomenon::OverheadSun(_) => ("overhead_sun", none),
-        Phenomenon::MoonPhase(phase) => (
-            "moon_phase",
-            Details {
-                variant: Some(name(phase.phase)),
-                ..at_distance(phase.distance_km)
-            },
-        ),
-        Phenomenon::NotableFullMoon(moon) => (
-            "moon_phase",
-            Details {
-                variant: Some(name(moon.full_moon.phase)),
-                ..at_distance(moon.full_moon.distance_km)
-            },
-        ),
-        Phenomenon::MoonApsis(apsis) => ("moon_apsis", at_distance(apsis.distance_km)),
-        Phenomenon::SolarEclipse(eclipse) => ("solar_eclipse", of_type(eclipse.kind)),
-        Phenomenon::LunarEclipse(eclipse) => ("lunar_eclipse", of_type(eclipse.kind)),
-        Phenomenon::Occultation(_) => ("occultation", none),
-        Phenomenon::Conjunction { conjunction, .. } => {
-            ("conjunction", apart(conjunction.offset.abs()))
+        Phenomenon::MoonPhase(phase) => Details {
+            variant: Some(name(phase.phase)),
+            ..at_distance(phase.distance_km)
+        },
+        Phenomenon::NotableFullMoon(moon) => Details {
+            variant: Some(name(moon.full_moon.phase)),
+            ..at_distance(moon.full_moon.distance_km)
+        },
+        Phenomenon::MoonApsis(apsis) => at_distance(apsis.distance_km),
+        Phenomenon::SolarEclipse(eclipse) => of_type(eclipse.kind),
+        Phenomenon::LunarEclipse(eclipse) => of_type(eclipse.kind),
+        Phenomenon::Conjunction { conjunction, .. } => apart(conjunction.offset.abs()),
+        Phenomenon::SolarConjunction { conjunction, .. } => {
+            apart(conjunction.conjunction.offset.abs())
         }
-        Phenomenon::SolarConjunction { conjunction, .. } => (
-            "solar_conjunction",
-            apart(conjunction.conjunction.offset.abs()),
-        ),
-        Phenomenon::Opposition { .. } => ("opposition", none),
-        Phenomenon::GreatestElongation { elongation, .. } => {
-            ("greatest_elongation", apart(elongation.separation))
-        }
-        Phenomenon::ClosestApproach { approach, .. } => {
-            ("closest_approach", apart(approach.separation))
-        }
-        Phenomenon::MeteorShower(peak) => (
-            "meteor_shower",
-            Details {
-                rate: Some(peak.shower.zenithal_rate()),
-                radiant: Some([
-                    peak.shower.right_ascension().to_degrees(),
-                    peak.shower.declination().to_degrees(),
-                ]),
-                ..none
-            },
-        ),
+        Phenomenon::GreatestElongation { elongation, .. } => apart(elongation.separation),
+        Phenomenon::ClosestApproach { approach, .. } => apart(approach.separation),
+        Phenomenon::MeteorShower(peak) => Details {
+            rate: Some(peak.shower.zenithal_rate()),
+            radiant: Some([
+                peak.shower.right_ascension().to_degrees(),
+                peak.shower.declination().to_degrees(),
+            ]),
+            ..Details::default()
+        },
     }
 }
 

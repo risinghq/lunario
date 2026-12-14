@@ -1,7 +1,6 @@
 // The listed events as a calendar takes them, in a file or through an API.
 
 import { calendar } from "./calendar.svelte";
-import { isDateOnly } from "./events";
 import type { Entry } from "./gcal";
 import { advice } from "./text";
 
@@ -10,7 +9,7 @@ export function listedEntries(): Entry[] {
   const { place, lang } = calendar;
   if (!place) return [];
   return calendar.shown.map((event) => {
-    const sighting = isDateOnly(event)
+    const sighting = event.dateOnly
       ? null
       : (calendar.sighting(event) ?? null);
     return {

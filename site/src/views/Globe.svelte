@@ -11,7 +11,6 @@
   import { calendar } from "../calendar.svelte";
   import { Earth, fromGlobe, onGlobe, Shade } from "../earth";
   import type { Event } from "../events";
-  import { isDateOnly } from "../events";
   import { skyAt, tokenOf, type Sky } from "../sky";
   import { line, Stage, tokenColor, type Label, type Token } from "../stage";
   import { objectNames } from "../text";
@@ -32,7 +31,7 @@
   const ball = new SphereGeometry(1, 24, 12);
 
   const shadeOf = (event: Event | undefined) => {
-    if (!event || isDateOnly(event)) return Shade.Night;
+    if (!event || event.dateOnly) return Shade.Night;
     if (event.kind === "solar_eclipse") return Shade.SolarEclipse;
     return event.kind === "lunar_eclipse" ? Shade.Moon : Shade.Dark;
   };
@@ -180,7 +179,7 @@
     const { selected, place } = calendar;
     if (!place) return undefined;
     const here = onGlobe(place.longitude, place.latitude);
-    if (!selected || isDateOnly(selected) || calendar.sighting(selected)) {
+    if (!selected || selected.dateOnly || calendar.sighting(selected)) {
       return here;
     }
     if (calendar.sighting(selected) === undefined) return undefined;

@@ -2,7 +2,7 @@
   import { canAdd, reveal } from "./actions";
   import { adding } from "./adding.svelte";
   import { calendar } from "./calendar.svelte";
-  import { categories, categoryOf, isDateOnly, type Event } from "./events";
+  import { categories, type Event } from "./events";
   import { dayIn, monthName, time, weekday } from "./format";
   import Glyph from "./Glyph.svelte";
   import { hours } from "./text";
@@ -153,11 +153,11 @@
               </span>
               <span class="row-title">
                 {event.title[calendar.lang]}
-                {#if !isDateOnly(event)}<small>{seen(event)}</small>{/if}
+                {#if !event.dateOnly}<small>{seen(event)}</small>{/if}
               </span>
               <span class="row-time">
                 {time(event.at, calendar.lang, zone)}
-                <Glyph category={categoryOf(event)} />
+                <Glyph category={event.category} />
               </span>
             </button>
           </li>

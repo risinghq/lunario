@@ -1,7 +1,6 @@
 // The words of the page. An event brings its own title.
 
 import type { Category, Event, Lang, Sighting } from "./events";
-import { isDateOnly } from "./events";
 import { percent, sameDay, shortDate, time } from "./format";
 import type { Place } from "./place";
 
@@ -128,7 +127,6 @@ const es = {
   globe: "Globo",
   system: "Sistema solar",
   calendar: "Año",
-  overhead: "Sol en el cenit al mediodía",
   radiant: "Radiante",
   seen: (hours: string) => `Se ve ${hours}`,
   unseen: "No se ve",
@@ -253,7 +251,6 @@ const en: typeof es = {
   globe: "Globe",
   system: "Solar system",
   calendar: "Year",
-  overhead: "Sun overhead at noon",
   radiant: "Radiant",
   seen: (hours) => `Visible ${hours}`,
   unseen: "Not visible",
@@ -384,7 +381,7 @@ export function advice(
       ? `Ese día, al mediodía solar, el Sol pasa por encima de ${name} y las cosas verticales no hacen sombra.`
       : `At solar noon that day the Sun passes straight over ${name}, and upright things cast no shadow.`;
   }
-  if (isDateOnly(event)) {
+  if (event.dateOnly) {
     return lang === "es"
       ? "Es una fecha del calendario: no hay nada especial que ver en el cielo."
       : "This is a date in the calendar, with nothing special to see in the sky.";

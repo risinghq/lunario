@@ -1,7 +1,6 @@
 // What the page shows: the place, the year, the event and the time.
 
 import type { Category, Event, Lang, Sighting } from "./events";
-import { categoryOf, identify, isDateOnly } from "./events";
 import { guess, loadPlaces, nearest, type Place } from "./place";
 import { load } from "./sky";
 import { text } from "./text";
@@ -58,8 +57,8 @@ class Calendar {
   readonly shown = $derived(
     this.events.filter(
       (event) =>
-        !this.hidden.has(categoryOf(event)) &&
-        (!this.onlySeen || isDateOnly(event) || this.sighting(event)),
+        !this.hidden.has(event.category) &&
+        (!this.onlySeen || event.dateOnly || this.sighting(event)),
     ),
   );
 
@@ -248,20 +247,8 @@ class Calendar {
     }
   }
 
-  #open(events: Event[], noons: number[]) {
-    const overhead = noons.map((at): Event => {
-      const event = {
-        at,
-        kind: "overhead_sun" as const,
-        title: { es: text.es.overhead, en: text.en.overhead },
-        objects: ["sun"],
-      };
-      return { ...event, id: identify(event), index: null };
-    });
-    this.events = [
-      ...events.filter((event) => event.kind !== "closest_approach"),
-      ...overhead,
-    ].sort((a, b) => a.at - b.at);
+  #open(events: Event[], noons: Event[]) {
+    this.events = [...events, ...noons].sort((a, b) => a.at - b.at);
 
     const id = this.selected?.id ?? this.#wanted;
     this.#wanted = null;
