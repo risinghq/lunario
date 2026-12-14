@@ -34,7 +34,9 @@ mod time;
 mod vector;
 
 pub use observer::Place;
-pub use position::{AU_KM, Body, Object, Position, distance_km, position, separation};
+pub use position::{
+    AU_KM, Body, Object, Position, distance_km, position, separation, vector_from_earth,
+};
 pub use sighting::Sighting;
 pub use star::Star;
 pub use time::{Clock, DateTime, Instant, Span, Year, YearOutOfRange};

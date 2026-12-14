@@ -116,6 +116,20 @@ pub(crate) fn j2000_longitude(body: Body, t: Instant) -> f64 {
     (y * J2000_OBLIQUITY.cos() + z * J2000_OBLIQUITY.sin()).atan2(x)
 }
 
+/// Vector in AU from the Earth's centre to an object, against the ecliptic and
+/// equinox of J2000. It is where the object is, not where its light shows it.
+pub fn vector_from_earth(object: impl Into<Object>, t: Instant) -> [f64; 3] {
+    let observer = earth(t).position;
+    let km = match object.into() {
+        Object::Body(body) => subtract(barycentric(body, t), observer),
+        Object::Star(star) => scale(star::direction(star, t, observer), star::distance_km(star)),
+    };
+    let [x, y, z] = scale(km, 1.0 / AU_KM);
+    let (sin, cos) = J2000_OBLIQUITY.sin_cos();
+
+    [x, y * cos + z * sin, z * cos - y * sin]
+}
+
 /// Unit vector to where an object appears, on the ICRS axes.
 fn apparent_direction(object: Object, t: Instant) -> Vector {
     let observer = earth(t);

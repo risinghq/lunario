@@ -6,6 +6,7 @@ pub(crate) const DAY: f64 = 86_400.0;
 pub(crate) const HOUR: f64 = 3_600.0;
 const J2000_MJD: f64 = 51_544.5;
 pub(crate) const J2000_JD: f64 = 2_451_545.0;
+const J2000_UNIX: f64 = 946_728_000.0;
 const TT_MINUS_TAI: f64 = 32.184;
 
 /// TAI - UTC from each date on, as a Modified Julian Date. No leap second has
@@ -106,6 +107,16 @@ impl Clock {
             minute: whole_minutes % 60,
             second: seconds_of_day - f64::from(whole_minutes) * 60.0,
         }
+    }
+
+    /// Seconds past 1970, as Unix time counts them when the clock is UTC.
+    pub fn unix_seconds(self, instant: Instant) -> f64 {
+        self.seconds(instant) + J2000_UNIX
+    }
+
+    /// The instant when this clock reads `seconds` past 1970.
+    pub fn at_unix_seconds(self, seconds: f64) -> Instant {
+        self.instant(seconds - J2000_UNIX)
     }
 
     /// Seconds past J2000 as this clock reads them.

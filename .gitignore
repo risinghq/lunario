@@ -1,2 +1,5 @@
 /target/
 *.bsp
+/site/src/wasm/
+/site/node_modules/
+/site/dist/

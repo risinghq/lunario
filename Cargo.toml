@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/lunario", "tools/ephemeris"]
+members = ["crates/lunario", "crates/web", "tools/ephemeris"]
 
 [workspace.package]
 version = "0.1.0"

@@ -1,0 +1,18 @@
+[package]
+name = "lunario-web"
+description = "The lunario calendar for a web page"
+publish = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+lunario = { path = "../lunario", default-features = false }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+wasm-bindgen = "=0.2.130"

@@ -1,6 +1,9 @@
 [tools]
-rust = { version = "1.100.1", components = "rustfmt,clippy" }
+rust = { version = "1.100.1", components = "rustfmt,clippy", targets = "wasm32-unknown-unknown" }
 "github:leostera/cargo-gc" = "0.2"
+# The same version as the wasm-bindgen crate in crates/web/Cargo.toml.
+"github:wasm-bindgen/wasm-bindgen" = "0.2.130"
+bun = "1.4.5"
 
 [tasks.install]
 description = "Fetch the crate dependencies pinned in Cargo.lock"
@@ -26,6 +29,13 @@ run = "cargo gc test --locked --workspace"
 description = "Rebuild data/de440.bin from the JPL kernel de440s.bsp"
 usage = 'arg "<kernel>" help="Path to de440s.bsp"'
 run = 'cargo gc run --locked --release -p lunario-ephemeris -- "$usage_kernel" crates/lunario/data/de440.bin'
+
+[tasks.wasm]
+description = "Build the calendar for the site into site/src/wasm"
+run = [
+  "cargo gc build --locked --release -p lunario-web --target wasm32-unknown-unknown",
+  "wasm-bindgen --target web --out-dir site/src/wasm --out-name lunario target/wasm32-unknown-unknown/release/lunario_web.wasm",
+]
 
 [tasks.check]
 description = "Run every check CI runs: lint and test"

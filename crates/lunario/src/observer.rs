@@ -24,6 +24,11 @@ pub struct Place {
 }
 
 impl Place {
+    /// The place that has an object overhead.
+    pub fn overhead(object: impl Into<Object>, clock: Clock, t: Instant) -> Self {
+        Self::under(apparent_vector(object, t), clock, t)
+    }
+
     /// The place that has a direction overhead.
     pub fn under(zenith: Vector, clock: Clock, t: Instant) -> Self {
         let longitude = zenith[1].atan2(zenith[0]) - sidereal_time(clock, t);

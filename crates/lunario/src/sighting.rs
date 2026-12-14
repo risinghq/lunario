@@ -73,17 +73,11 @@ impl Event {
                 });
             }
             Phenomenon::MoonPhase(phase) if phase.phase == Phase::New => return None,
-            Phenomenon::MoonPhase(_)
-            | Phenomenon::NotableFullMoon(_)
-            | Phenomenon::MoonApsis(_) => vec![Body::Moon.into()],
-            Phenomenon::Conjunction { first, second, .. } => vec![first, second],
-            Phenomenon::ClosestApproach { first, second, .. } => vec![first.into(), second.into()],
-            Phenomenon::Opposition { planet, .. }
-            | Phenomenon::GreatestElongation { planet, .. } => vec![planet.into()],
             Phenomenon::SolarConjunction { .. }
             | Phenomenon::Season(_)
             | Phenomenon::Perihelion(_)
             | Phenomenon::Aphelion(_) => return None,
+            _ => self.phenomenon.objects(),
         };
 
         in_the_dark(&objects, self.instant, place, clock)

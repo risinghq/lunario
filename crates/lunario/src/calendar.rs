@@ -48,6 +48,29 @@ pub enum Phenomenon {
     MeteorShower(ShowerPeak),
 }
 
+impl Phenomenon {
+    /// What the event is about, besides the Earth. Empty for a meteor shower.
+    pub fn objects(&self) -> Vec<Object> {
+        match *self {
+            Self::Season(_) | Self::Perihelion(_) | Self::Aphelion(_) => vec![Body::Sun.into()],
+            Self::MoonPhase(_) | Self::NotableFullMoon(_) | Self::MoonApsis(_) => {
+                vec![Body::Moon.into()]
+            }
+            Self::SolarEclipse(_) | Self::LunarEclipse(_) => {
+                vec![Body::Moon.into(), Body::Sun.into()]
+            }
+            Self::Occultation(occultation) => vec![Body::Moon.into(), occultation.object],
+            Self::Conjunction { first, second, .. } => vec![first, second],
+            Self::SolarConjunction { planet, .. } => vec![planet.into(), Body::Sun.into()],
+            Self::Opposition { planet, .. } | Self::GreatestElongation { planet, .. } => {
+                vec![planet.into()]
+            }
+            Self::ClosestApproach { first, second, .. } => vec![first.into(), second.into()],
+            Self::MeteorShower(_) => Vec::new(),
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Season {
     MarchEquinox,
