@@ -631,7 +631,7 @@ fn the_chronological_calendar_matches() {
 
     for event in &events {
         let phenomenon = spanish::describe(event, &year);
-        if ["Urano", "Neptuno"]
+        if ["Urano", "Neptuno", "Ocultación"]
             .iter()
             .any(|it| phenomenon.contains(it))
         {
