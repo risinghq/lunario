@@ -3,9 +3,7 @@
 use crate::eclipses::{self, LunarEclipse, SolarEclipse};
 use crate::meteors::{self, ShowerPeak};
 use crate::moon::{self, NotableFullMoon, PhaseEvent};
-use crate::planets::{
-    self, Approach, Conjunction, Elongation, NAKED_EYE, Opposition, SolarConjunction,
-};
+use crate::planets::{self, Approach, Conjunction, Elongation, Opposition, SolarConjunction};
 use crate::position::{Body, Object};
 use crate::star::Star;
 use crate::sun;
@@ -69,7 +67,9 @@ pub fn events(year: &Year) -> Vec<Event> {
     let mut events = sun_events(year);
     events.extend(moon_events(year));
     events.extend(eclipse_events(year));
-    events.extend(NAKED_EYE.into_iter().flat_map(|it| planet_events(year, it)));
+    for planet in planets::ALL {
+        events.extend(planet_events(year, planet));
+    }
     events.extend(meetings(year));
     events.extend(meteors::peaks(year).into_iter().map(|peak| Event {
         instant: peak.instant,
@@ -173,8 +173,7 @@ fn planet_events(year: &Year, planet: Body) -> Vec<Event> {
 /// Conjunctions and closest approaches of the Moon and the planets with each
 /// other, and their conjunctions with the stars.
 fn meetings(year: &Year) -> Vec<Event> {
-    let [mercury, venus, mars, jupiter, saturn] = NAKED_EYE;
-    let wanderers = [Body::Moon, mercury, venus, mars, jupiter, saturn];
+    let wanderers = [&[Body::Moon], planets::ALL.as_slice()].concat();
     let mut events = Vec::new();
 
     for (index, &first) in wanderers.iter().enumerate() {

@@ -8,13 +8,15 @@ use crate::position::{Body, Object, distance_km, position, separation};
 use crate::search::{angle_zeros, maxima, minima, turning_angle_zeros, wrap};
 use crate::time::{DAY, Instant, Year};
 
-/// The planets the naked eye sees.
-pub const NAKED_EYE: [Body; 5] = [
+/// Every planet but the Earth, outward from the Sun.
+pub const ALL: [Body; 7] = [
     Body::Mercury,
     Body::Venus,
     Body::Mars,
     Body::Jupiter,
     Body::Saturn,
+    Body::Uranus,
+    Body::Neptune,
 ];
 
 /// Farther apart than this, in radians, two objects are not an approach.

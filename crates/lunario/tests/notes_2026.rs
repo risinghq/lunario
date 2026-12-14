@@ -8,6 +8,14 @@ use lunario::{calendar, moon, planets, spanish, sun};
 
 const CLOCK: Clock = Clock::DeltaT(73.8);
 const MINUTE: f64 = 60.0;
+/// The notes leave out Uranus and Neptune.
+const NOTED_PLANETS: [Body; 5] = [
+    Body::Mercury,
+    Body::Venus,
+    Body::Mars,
+    Body::Jupiter,
+    Body::Saturn,
+];
 
 fn year() -> Year {
     Year::new(2026, CLOCK).unwrap()
@@ -503,7 +511,7 @@ fn conjunctions_match() {
         include_str!("data/conjunctions.csv"),
         CORRECTED_CONJUNCTIONS,
     ];
-    let planets = planets::NAKED_EYE.map(Object::from);
+    let planets = NOTED_PLANETS.map(Object::from);
     let everything = [&planets[..], &Star::ALL.map(Object::from)].concat();
     let mut checked = 0;
 
@@ -537,7 +545,7 @@ fn conjunctions_match() {
 #[test]
 fn closest_approaches_match() {
     let tables = [include_str!("data/approaches.csv"), CORRECTED_APPROACHES];
-    let bodies = [&[Body::Moon], &planets::NAKED_EYE[..]].concat();
+    let bodies = [&[Body::Moon], &NOTED_PLANETS[..]].concat();
     let mut checked = 0;
 
     for &first in &bodies {
@@ -580,7 +588,7 @@ fn solar_conjunctions_have_the_side_of_the_notes() {
 
 #[test]
 fn oppositions_match() {
-    let found = planets::NAKED_EYE.map(|planet| planets::oppositions(&year(), planet));
+    let found = NOTED_PLANETS.map(|planet| planets::oppositions(&year(), planet));
     assert_eq!(found.each_ref().map(Vec::len), [0, 0, 0, 1, 1]);
 
     for (event, date, right_ascension) in [
@@ -623,6 +631,12 @@ fn the_chronological_calendar_matches() {
 
     for event in &events {
         let phenomenon = spanish::describe(event, &year);
+        if ["Urano", "Neptuno"]
+            .iter()
+            .any(|it| phenomenon.contains(it))
+        {
+            continue;
+        }
         let matches = |row: &Vec<&str>| {
             let (time, tolerance) = match row[1] {
                 "" => ("12:00", 12.0 * 60.0 * MINUTE),

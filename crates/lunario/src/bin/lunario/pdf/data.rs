@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use lunario::calendar::{Event, Phenomenon};
 use lunario::meteors::{MonthDay, ShowerPeak};
 use lunario::moon::{ApsisKind, NotableFullMoon, angular_diameter};
-use lunario::planets::{NAKED_EYE, Side};
+use lunario::planets::{self, Side};
 use lunario::sun::{self, Passage};
 use lunario::{AU_KM, Body, DateTime, Instant, Object, Year, peru, position, spanish};
 use serde_json::{Value, json};
@@ -36,14 +36,14 @@ pub fn document(year: &Year, events: &[Event]) -> Value {
             "sun": solar_conjunctions(year, events),
             "moon_planets": conjunctions(year, events, Body::Moon, |other| matches!(other, Object::Body(_))),
             "moon_stars": conjunctions(year, events, Body::Moon, |other| matches!(other, Object::Star(_))),
-            "planets": by_body(&NAKED_EYE, |planet| {
+            "planets": by_body(&planets::ALL, |planet| {
                 conjunctions(year, events, planet, |other| other != Object::Body(Body::Moon))
             }),
         },
         "oppositions": oppositions(year, events),
         "elongations": elongations(year, events),
         "approaches": by_body(
-            &[&[Body::Moon], NAKED_EYE.as_slice()].concat(),
+            &[&[Body::Moon], planets::ALL.as_slice()].concat(),
             |body| approaches(year, events, body),
         ),
         "meteors": meteors(year, events),

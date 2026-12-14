@@ -96,7 +96,9 @@
 
 = Introducción
 
-Este calendario reúne los fenómenos astronómicos del #year que se aprecian a simple vista: los del Sol, la Luna, los planetas Mercurio, Venus, Marte, Júpiter y Saturno, las estrellas brillantes cercanas a la eclíptica y las principales lluvias de meteoros. Sirve para saber qué ocurre en el cielo, qué día y a qué hora.
+Este calendario reúne los fenómenos astronómicos del #year: los del Sol, la Luna, los planetas, las estrellas brillantes cercanas a la eclíptica y las principales lluvias de meteoros. Sirve para saber qué ocurre en el cielo, qué día y a qué hora.
+
+Casi todo se aprecia a simple vista. Las excepciones son Urano, que se ve con binoculares, y Neptuno, que necesita un telescopio pequeño o binoculares potentes.
 
 Si solo quiere saber qué ocurre en una fecha, vaya al @cielo: allí están todos los fenómenos en orden, día por día. Los capítulos anteriores dan los detalles de cada tipo.
 
@@ -309,7 +311,7 @@ Mercurio y Venus tienen dos tipos de conjunción con el Sol. En la inferior pasa
 Un planeta está en oposición cuando su ascensión recta difiere en 12 horas de la del Sol. Es la mejor época para observarlo: está cerca de la Tierra, brilla más y se ve toda la noche.
 
 #if data.oppositions.len() == 0 [
-  En el #year no hay oposiciones de Marte, Júpiter ni Saturno.
+  En el #year no hay oposiciones.
 ] else {
   short-table(
     [Oposiciones del #year.],
