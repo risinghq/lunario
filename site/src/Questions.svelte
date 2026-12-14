@@ -8,9 +8,9 @@
   const { text } = $derived(calendar);
 </script>
 
-<section class="questions" id="questions">
+<section class="questions">
   <div class="section-head">
-    <h2>{text.questionsTitle}</h2>
+    <h1>{text.questionsTitle}</h1>
   </div>
   <div class="questions-list">
     {#each text.questions as [question, answer] (question)}

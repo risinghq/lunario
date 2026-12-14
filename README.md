@@ -8,9 +8,9 @@ library. JPL's DE440 ephemeris and the fonts are built in, so it needs no
 download and no network.
 
 The [site](https://opensource.rising.sh/lunario) shows the calendar of any city,
-in Spanish or English, on a globe, a map of the solar system and a year view. It
-adds the dates to Google Calendar or saves them as iCalendar, and offers the PDF
-of 2026 to 2030.
+in Spanish or English, on a globe, a map of the solar system and a year view.
+Google Calendar, Apple Calendar and Outlook can subscribe to the dates of a
+city. The site also saves them as iCalendar and offers the PDF of 2026 to 2030.
 
 ## Install
 

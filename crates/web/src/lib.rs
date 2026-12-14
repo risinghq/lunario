@@ -2,15 +2,17 @@
 //! degrees, and north and east are positive.
 
 mod entry;
+mod feed;
 mod sky;
 
 use lunario::calendar::{self, Phenomenon};
 use lunario::eclipses::PathPoint;
-use lunario::{Clock, Instant, Place, Span, Year, sun};
+use lunario::{Clock, Instant, Place, Span, Year, topic};
 use serde::Serialize;
 use wasm_bindgen::prelude::wasm_bindgen;
 
 use crate::entry::Entry;
+pub use crate::feed::{Selection, calendar_file, feed, topics};
 pub use crate::sky::{objects, sky};
 
 const CLOCK: Clock = Clock::Utc;
@@ -101,12 +103,13 @@ impl Calendar {
         json(&path)
     }
 
-    /// The noons with the Sun overhead at a place between the tropics.
-    pub fn overhead(&self, latitude: f64, longitude: f64) -> Vec<f64> {
-        sun::zenith_passages(&self.year, place(latitude, longitude))
-            .into_iter()
-            .map(|passage| milliseconds(passage.instant))
-            .collect()
+    /// The noons with the Sun overhead at a place between the tropics, as JSON
+    /// in the form of [`Calendar::events`].
+    pub fn overhead(&self, latitude: f64, longitude: f64) -> String {
+        let entries: Vec<_> = topic::overhead(&self.year, place(latitude, longitude))
+            .map(|event| Entry::new(&event, &self.year))
+            .collect();
+        json(&entries)
     }
 }
 

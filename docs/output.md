@@ -14,7 +14,7 @@ one run. An existing file is replaced.
 | `.pdf` | The whole calendar in Spanish: tables by subject, maps of the eclipses, then every day of the year | UTC and Peru time |
 | `.json` | The whole calendar as data | UTC |
 | `.csv` | The list of events, described in Spanish | UTC and Peru time |
-| `.ics` | The same list, for a phone or a calendar app | UTC, which the app shows in its own time zone |
+| `.ics` | What Lima sees, for a phone or a calendar app: each event it can watch, with where to look, and the days that are only a date | UTC, which the app shows in its own time zone |
 
 Peru time is UTC−5 all year.
 

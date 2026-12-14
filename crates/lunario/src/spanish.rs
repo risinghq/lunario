@@ -44,6 +44,7 @@ pub fn title(event: &Event, year: &Year) -> String {
         Phenomenon::Season(season) => season_name(season).to_owned(),
         Phenomenon::Perihelion(_) => "El Sol en el perihelio".to_owned(),
         Phenomenon::Aphelion(_) => "El Sol en el afelio".to_owned(),
+        Phenomenon::OverheadSun(_) => "El Sol en el cenit al mediodía".to_owned(),
         Phenomenon::MoonPhase(event) => format!("La Luna en {}", phase_name(event.phase)),
         Phenomenon::NotableFullMoon(full_moon) => {
             format!("La Luna en fase llena y {}", rank(&full_moon, year))

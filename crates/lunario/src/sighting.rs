@@ -76,7 +76,8 @@ impl Event {
             Phenomenon::SolarConjunction { .. }
             | Phenomenon::Season(_)
             | Phenomenon::Perihelion(_)
-            | Phenomenon::Aphelion(_) => return None,
+            | Phenomenon::Aphelion(_)
+            | Phenomenon::OverheadSun(_) => return None,
             _ => self.phenomenon.objects(),
         };
 

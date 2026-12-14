@@ -4,3 +4,5 @@
 /site/node_modules/
 /site/dist/
 /site/public/pdf/
+/site/.wrangler/
+/site/.svelte-kit/

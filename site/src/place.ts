@@ -1,3 +1,4 @@
+import { asset } from "$app/paths";
 import type { Lang } from "./events";
 
 export interface Place {
@@ -10,7 +11,7 @@ export interface Place {
 
 /** Every city, the largest first. */
 export async function loadPlaces(): Promise<Place[]> {
-  const response = await fetch(`${import.meta.env.BASE_URL}places.txt`);
+  const response = await fetch(asset("places.txt"));
   if (!response.ok) throw new Error(`${response.status} places.txt`);
   const text = await response.text();
 

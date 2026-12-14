@@ -15,6 +15,9 @@ pub enum Phenomenon {
     Season(Season),
     Perihelion(sun::Apsis),
     Aphelion(sun::Apsis),
+    /// Depends on the place, so [`events`] has none. See
+    /// [`overhead`](crate::topic::overhead).
+    OverheadSun(sun::Passage),
     /// Any phase but the full moons that are a [`Phenomenon::NotableFullMoon`].
     MoonPhase(PhaseEvent),
     NotableFullMoon(NotableFullMoon),
@@ -52,7 +55,9 @@ impl Phenomenon {
     /// What the event is about, besides the Earth. Empty for a meteor shower.
     pub fn objects(&self) -> Vec<Object> {
         match *self {
-            Self::Season(_) | Self::Perihelion(_) | Self::Aphelion(_) => vec![Body::Sun.into()],
+            Self::Season(_) | Self::Perihelion(_) | Self::Aphelion(_) | Self::OverheadSun(_) => {
+                vec![Body::Sun.into()]
+            }
             Self::MoonPhase(_) | Self::NotableFullMoon(_) | Self::MoonApsis(_) => {
                 vec![Body::Moon.into()]
             }

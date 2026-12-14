@@ -3,7 +3,6 @@
 // stops the one before it.
 
 import type { Event, Sighting } from "./events";
-import { identify } from "./events";
 import { Calendar, initSync } from "./wasm/lunario.js";
 
 export interface Request {
@@ -16,7 +15,7 @@ export interface Request {
 }
 
 export type Reply = { id: number } & (
-  | { type: "events"; events: Event[]; noons: number[] }
+  | { type: "events"; events: Event[]; noons: Event[] }
   | { type: "sightings"; found: [index: number, sighting: Sighting | null][] }
   | { type: "done" }
   | { type: "failed"; message: string }
@@ -34,13 +33,14 @@ function open(number: number) {
   const calendar = new Calendar(number);
   year?.calendar.free();
 
-  const entries = JSON.parse(calendar.events()) as Omit<Event, "id" | "index">[];
-  const events = entries.map((entry, index): Event => {
-    const event = { ...entry, id: identify(entry), index };
+  const entries = JSON.parse(calendar.events()) as Omit<Event, "index">[];
+  const events = entries.flatMap((entry, index): Event[] => {
+    if (!entry.topic) return [];
+    const event: Event = { ...entry, index };
     if (entry.kind === "solar_eclipse") {
       event.path = JSON.parse(calendar.path(index)) ?? undefined;
     }
-    return event;
+    return [event];
   });
   year = { number, calendar, events };
   return year;
@@ -49,7 +49,10 @@ function open(number: number) {
 async function answer(request: Request) {
   const { id, latitude, longitude, from } = request;
   const { calendar, events } = open(request.year);
-  const noons = [...calendar.overhead(latitude, longitude)];
+  const overhead = JSON.parse(
+    calendar.overhead(latitude, longitude),
+  ) as Omit<Event, "index">[];
+  const noons = overhead.map((entry): Event => ({ ...entry, index: null }));
   reply({ id, type: "events", events, noons });
 
   const first = events.findIndex((event) => event.at >= from);

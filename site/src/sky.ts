@@ -2,7 +2,7 @@
 
 import { Vector3 } from "three";
 import type { Token } from "./stage";
-import init, { objects, sky } from "./wasm/lunario.js";
+import init, { objects, sky, topics } from "./wasm/lunario.js";
 import wasm from "./wasm/lunario_bg.wasm?url";
 
 const DAY_MS = 86_400_000;
@@ -53,6 +53,8 @@ export interface Sky {
 }
 
 let names: string[] = [];
+/** The topics a reader can subscribe to, once `load` is done. */
+export let offered: { slug: string; highlighted: boolean }[] = [];
 
 /** Downloads the calculations and gives the module for the worker to share. */
 export async function load(
@@ -77,6 +79,7 @@ export async function load(
   );
   await init({ module_or_path: module });
   names = objects();
+  offered = JSON.parse(topics()) as typeof offered;
   return module;
 }
 

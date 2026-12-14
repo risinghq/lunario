@@ -15,6 +15,7 @@ pub fn title(event: &Event, year: &Year) -> String {
         Phenomenon::Season(season) => season_name(season).to_owned(),
         Phenomenon::Perihelion(_) => "Earth at perihelion".to_owned(),
         Phenomenon::Aphelion(_) => "Earth at aphelion".to_owned(),
+        Phenomenon::OverheadSun(_) => "Sun overhead at noon".to_owned(),
         Phenomenon::MoonPhase(event) => phase_name(event.phase).to_owned(),
         Phenomenon::NotableFullMoon(full_moon) => match (full_moon.near, full_moon.extreme) {
             (ApsisKind::Perigee, false) => "Full Moon, a supermoon".to_owned(),

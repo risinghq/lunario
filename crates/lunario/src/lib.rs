@@ -12,10 +12,12 @@
 //! # Ok::<(), lunario::YearOutOfRange>(())
 //! ```
 
+pub mod advice;
 pub mod calendar;
 pub mod eclipses;
 pub mod english;
 mod ephemeris;
+pub mod ical;
 pub mod meteors;
 pub mod moon;
 mod nutation;
@@ -31,6 +33,7 @@ pub mod spanish;
 mod star;
 pub mod sun;
 mod time;
+pub mod topic;
 mod vector;
 
 pub use observer::Place;

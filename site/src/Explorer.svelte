@@ -1,7 +1,6 @@
 <script lang="ts">
   import { calendar, views, type View } from "./calendar.svelte";
   import Detail from "./Detail.svelte";
-  import { isDateOnly } from "./events";
   import Timeline from "./Timeline.svelte";
   import Globe from "./views/Globe.svelte";
   import Orrery from "./views/Orrery.svelte";
@@ -11,7 +10,7 @@
 
   const legend = $derived.by(() => {
     const event = calendar.selected;
-    if (!event || isDateOnly(event)) return text.legend.none;
+    if (!event || event.dateOnly) return text.legend.none;
     if (event.kind === "solar_eclipse") return text.legend.solar;
     return event.kind === "lunar_eclipse"
       ? text.legend.lunar

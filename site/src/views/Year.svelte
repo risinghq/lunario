@@ -1,6 +1,6 @@
 <script lang="ts">
   import { calendar } from "../calendar.svelte";
-  import { categoryOf, type Event } from "../events";
+  import type { Event } from "../events";
   import { dayIn, longDate, monthName } from "../format";
   import Glyph from "../Glyph.svelte";
   import MoonDisc from "../MoonDisc.svelte";
@@ -41,7 +41,9 @@
     );
   });
 
-  const kinds = (events: Event[]) => [...new Set(events.map(categoryOf))];
+  const kinds = (events: Event[]) => [
+    ...new Set(events.map((event) => event.category)),
+  ];
   const describe = (at: number, events: Event[]) =>
     `${longDate(at, calendar.lang, zone)}: ${events
       .map((event) => event.title[calendar.lang])
