@@ -56,7 +56,9 @@ impl SolarEclipse {
                 .umbra_at(place, clock)
                 .filter(|_| ground.on_axis)
                 .map(|inside| Central {
-                    path_width_km: axis.path_width(self.maximum, clock, &observer),
+                    path_width_km: axis
+                        .half_path(self.maximum, clock)
+                        .map(|half| 2.0 * length(half)),
                     inside,
                 }),
         }
@@ -80,8 +82,11 @@ pub(super) struct Discs {
 
 impl Discs {
     pub(super) fn seen_by(observer: &Observer) -> Self {
-        let sun = observer.sight(Body::Sun);
-        let moon = observer.sight(Body::Moon);
+        Self::along(observer.sight(Body::Sun), observer.sight(Body::Moon))
+    }
+
+    /// From the vectors to both bodies, in km.
+    pub(super) fn along(sun: Vector, moon: Vector) -> Self {
         let moon_radius = |ratio: f64| (ratio * EARTH_RADIUS_KM / length(moon)).asin();
 
         Self {
@@ -117,17 +122,17 @@ impl Discs {
     }
 }
 
-struct Ground {
-    point: Vector,
+pub(super) struct Ground {
+    pub(super) point: Vector,
     /// Whether the axis meets the ground, and not only passes near it.
-    on_axis: bool,
-    moon_distance: f64,
+    pub(super) on_axis: bool,
+    pub(super) moon_distance: f64,
 }
 
 impl ShadowAxis {
     /// The point of the ground on the axis, on the side of the Moon. When the axis
     /// misses the Earth, the point closest to it.
-    fn ground(&self) -> Ground {
+    pub(super) fn ground(&self) -> Ground {
         // Stretched along its own axis, the Earth is a sphere.
         let origin = stretch(self.closest);
         let direction = stretch(self.direction);
@@ -150,10 +155,12 @@ impl ShadowAxis {
         }
     }
 
-    /// Width of the path across the direction in which the umbra moves over the
-    /// ground. The slanted axis makes the umbra an ellipse there.
-    fn path_width(&self, t: Instant, clock: Clock, observer: &Observer) -> Option<f64> {
-        let radius = self.umbra_radius(self.ground().moon_distance).abs();
+    /// From the middle of the umbra's path to its left edge, across the direction
+    /// in which the umbra moves over the ground. The slanted axis makes the umbra
+    /// an ellipse there.
+    pub(super) fn half_path(&self, t: Instant, clock: Clock) -> Option<Vector> {
+        let ground = self.ground();
+        let radius = self.umbra_radius(ground.moon_distance).abs();
         if length(self.closest) + radius > earth_outline(self.closest) {
             return None;
         }
@@ -165,9 +172,10 @@ impl ShadowAxis {
             turn(ShadowAxis::at(later).ground().point, turned)
         };
         let motion = subtract(ground_at(1.0), ground_at(-1.0));
-        let across = unit(cross(observer.zenith(), motion));
-        let slant = dot(across, self.direction) / dot(observer.zenith(), self.direction);
+        let zenith = unit(normal(ground.point));
+        let across = unit(cross(zenith, motion));
+        let slant = dot(across, self.direction) / dot(zenith, self.direction);
 
-        Some(2.0 * radius * slant.hypot(1.0))
+        Some(scale(across, radius * slant.hypot(1.0)))
     }
 }

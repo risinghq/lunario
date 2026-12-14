@@ -4,7 +4,7 @@ use sofars::erst::gst06a;
 
 use crate::position::{Body, apparent_vector};
 use crate::time::{Clock, DAY, Instant, J2000_JD};
-use crate::vector::{Vector, cross, dot, subtract, unit};
+use crate::vector::{Vector, cross, dot, length, scale, subtract, unit};
 
 /// WGS 84 equatorial radius and flattening of the Earth.
 pub const EARTH_RADIUS_KM: f64 = 6_378.137;
@@ -43,17 +43,9 @@ pub struct Observer {
 impl Observer {
     pub fn new(place: Place, clock: Clock, t: Instant) -> Self {
         let zenith = direction(sidereal_time(clock, t) + place.longitude, place.latitude);
-        let squash = (1.0 - EARTH_FLATTENING).powi(2);
-        let sine = place.latitude.sin();
-        let normal = EARTH_RADIUS_KM
-            / (1.0 - EARTH_FLATTENING * (2.0 - EARTH_FLATTENING) * sine * sine).sqrt();
 
         Self {
-            position_km: [
-                normal * zenith[0],
-                normal * zenith[1],
-                normal * squash * zenith[2],
-            ],
+            position_km: surface(zenith),
             zenith,
             instant: t,
         }
@@ -76,10 +68,13 @@ impl Observer {
 
         dot(sight, east).atan2(dot(sight, north)).rem_euclid(TAU)
     }
+}
 
-    pub fn zenith(&self) -> Vector {
-        self.zenith
-    }
+/// The point at sea level, in km, that has this unit vector overhead.
+pub fn surface(zenith: Vector) -> Vector {
+    let squashed = squash(zenith);
+
+    squash(scale(squashed, EARTH_RADIUS_KM / length(squashed)))
 }
 
 /// The direction overhead at a point of the ground. The Earth is flattened, so it
