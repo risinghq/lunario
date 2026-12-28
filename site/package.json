@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "@risinghq/ui": "^0.0.7",
-    "@ui-sdk/core": "0.1.0-beta.25",
+    "@ui-sdk/core": "0.1.0-beta.26",
     "three": "^0.187.0",
     "topojson-client": "^3.1.0",
     "world-atlas": "^2.0.2"
