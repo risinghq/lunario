@@ -1,4 +1,7 @@
 <script lang="ts">
+  import "@risinghq/ui/theme/field.css";
+  import "@risinghq/ui/theme/input.css";
+  import "@risinghq/ui/theme/popover.css";
   import { calendar } from "./calendar.svelte";
   import { countryOf, search, type Place } from "./place";
 
