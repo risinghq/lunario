@@ -60,7 +60,7 @@
     </span>
   {/each}
   {#each cells as { month, day, at, age } (`${month}-${day}`)}
-    {@const events = byDay.get(`${month}-${day}`)}
+    {const events = $derived(byDay.get(`${month}-${day}`))}
     {#if events}
       <button
         class="cell"

@@ -1,6 +1,5 @@
 <script lang="ts">
   import "@risinghq/ui/theme.css";
-  import "@risinghq/ui/theme/components.css";
   import "../tokens.css";
   import "../app.css";
   import type { Snippet } from "svelte";

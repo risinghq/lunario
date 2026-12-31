@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button } from "@risinghq/ui/svelte/button";
   import { calendar } from "./calendar.svelte";
   import { shortDate, time } from "./format";
 
@@ -40,8 +41,7 @@
 </script>
 
 <div class="timeline">
-  <button
-    data-slot="button"
+  <Button
     aria-label={frame ? calendar.text.pause : calendar.text.play}
     onclick={frame ? pause : play}
   >
@@ -51,7 +51,7 @@
         d={frame ? "M4 3h3v10H4zM9 3h3v10H9z" : "M5 2.5v11l8-5.5z"}
       />
     </svg>
-  </button>
+  </Button>
   <div class="track">
     {#if sighting}
       <i
@@ -75,13 +75,12 @@
     />
   </div>
   <output>{spoken(calendar.time)}</output>
-  <button
-    data-slot="button"
-    data-variant="ghost"
+  <Button
+    variant="ghost"
     disabled={!calendar.isMoved}
     onclick={() => {
       pause();
       calendar.moveTo(undefined);
-    }}>{calendar.text.backToBest}</button
+    }}>{calendar.text.backToBest}</Button
   >
 </div>
