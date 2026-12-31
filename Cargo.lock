@@ -2074,9 +2074,9 @@ checksum = "d22c969bc4a6b2f5049b8dec2ead6e608b7edd62f0d8e709a1846680a294ae7a"
 
 [[package]]
 name = "spicekit"
-version = "0.2.3"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "be636b2fdf4077e7c45f093ebb3f589f0f5416c4022a3420ec1f68c111fe4207"
+checksum = "b7a56003a056da9100e36fb613a95006ca2fdb52ec150043fcdac632a4800076"
 dependencies = [
  "bytemuck",
  "memmap2",

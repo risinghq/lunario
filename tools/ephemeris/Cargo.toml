@@ -7,4 +7,4 @@ license.workspace = true
 publish = false
 
 [dependencies]
-spicekit = "0.2.3"
+spicekit = "0.3.0"
