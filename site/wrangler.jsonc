@@ -5,6 +5,11 @@
   // The script runs for what no file answers: the feed and the reader's location.
   "main": "server/index.ts",
   "assets": { "directory": "./dist" },
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "issues": { "enabled": true }
+  },
   // opensource.rising.sh is the rising-opensource Worker's custom domain. A
   // route on the same host takes precedence, so this path reaches this Worker.
   "routes": [
